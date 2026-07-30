@@ -1,0 +1,68 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser, getLessonDetail, getOnboardingProfile } from "@/lib/dal";
+import { computeTopicPerformance } from "@/lib/quizScoring";
+import type { ConversationContext, QuizPerformanceContext } from "../types";
+
+/** Real quiz history for this user on this lesson's quizzes only — never fabricated, honestly empty when nothing's been attempted. */
+async function getQuizPerformanceContext(userId: string, lessonId: string): Promise<QuizPerformanceContext> {
+  const [responses, attemptAgg] = await Promise.all([
+    prisma.questionResponse.findMany({
+      where: { quizAttempt: { userId, quiz: { lessonId } } },
+      select: { isCorrect: true, question: { select: { topic: true } } },
+    }),
+    prisma.quizAttempt.aggregate({
+      where: { userId, quiz: { lessonId } },
+      _count: { id: true },
+      _avg: { score: true },
+    }),
+  ]);
+
+  const { weakTopics, strongTopics } = computeTopicPerformance(
+    responses.map((response) => ({ topic: response.question.topic, isCorrect: response.isCorrect })),
+  );
+
+  return {
+    attemptCount: attemptAgg._count.id,
+    averageScore: attemptAgg._avg.score !== null ? Math.round(attemptAgg._avg.score) : null,
+    weakTopics,
+    strongTopics,
+  };
+}
+
+/**
+ * This is the ContextBuilder: assembles the Board/Class/Subject/Chapter/
+ * Lesson/quiz-performance context an AI Teacher needs to answer in-context.
+ * Plumbing only — it does not call any LLM provider; PromptBuilder turns
+ * this into prompt text, and ChatService is the only caller of both.
+ */
+export async function buildConversationContext(chapterId: string, lessonId: string): Promise<ConversationContext | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const profile = await getOnboardingProfile();
+  if (!profile?.board || !profile.schoolClass) return null;
+
+  const lesson = await getLessonDetail(chapterId, lessonId);
+  if (!lesson) return null;
+
+  const quizPerformance = await getQuizPerformanceContext(user.id, lessonId);
+
+  return {
+    board: { id: profile.board.id, title: profile.board.title },
+    schoolClass: { id: profile.schoolClass.id, title: profile.schoolClass.title },
+    subject: { id: lesson.chapter.subject.id, title: lesson.chapter.subject.title },
+    chapter: { id: lesson.chapter.id, title: lesson.chapter.title, description: lesson.chapter.description },
+    lesson: {
+      id: lesson.id,
+      title: lesson.title,
+      summary: lesson.summary,
+      content: lesson.content,
+      analogy: lesson.analogy,
+      formula: lesson.formula,
+      aiTeacherIntro: lesson.aiTeacherIntro,
+    },
+    quizPerformance,
+  };
+}

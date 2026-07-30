@@ -1,0 +1,49 @@
+"use client";
+
+import type { LessonDetail } from "@/lib/dal";
+import type { LessonNavigation } from "@/lib/contentDal";
+import type { LessonQuizSummary } from "@/lib/quizDal";
+import type { ChatMessageView } from "@/hooks/useAITeacherChat";
+
+import LessonBreadcrumb from "./LessonBreadcrumb";
+import LessonContentCard from "./LessonContentCard";
+import LessonQuizList from "./LessonQuizList";
+import AITeacherPanel from "./AITeacherPanel";
+import LessonNavigationBar from "./LessonNavigationBar";
+
+interface DesktopLessonDetailProps {
+  lesson: LessonDetail;
+  chapterProgress: number;
+  navigation: LessonNavigation;
+  isCompleted: boolean;
+  quizzes: LessonQuizSummary[];
+  subjectId: number;
+  initialChatMessages: ChatMessageView[];
+}
+
+export default function DesktopLessonDetail({
+  lesson,
+  chapterProgress,
+  navigation,
+  isCompleted,
+  quizzes,
+  subjectId,
+  initialChatMessages,
+}: DesktopLessonDetailProps) {
+  return (
+    <div className="flex-1 overflow-y-auto bg-background p-2 lg:p-2 custom-scrollbar hidden lg:block">
+      <div className="max-w-[1000px] mx-auto space-y-6">
+        <LessonBreadcrumb lesson={lesson} />
+        <LessonContentCard lesson={lesson} chapterProgress={chapterProgress} />
+        <LessonQuizList quizzes={quizzes} />
+        <AITeacherPanel
+          subjectId={subjectId}
+          chapterId={lesson.chapterId}
+          lessonId={lesson.id}
+          initialMessages={initialChatMessages}
+        />
+        <LessonNavigationBar lessonId={lesson.id} isCompleted={isCompleted} navigation={navigation} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,75 @@
+import type { TopicPerformance } from "@/lib/quizScoring";
+
+/**
+ * Provider-agnostic chat contract. Every concrete provider (Anthropic today;
+ * OpenAI/Gemini stubbed for later) implements the same AIProvider interface,
+ * so nothing above the providers/ layer — ChatService, the API route, React
+ * components — ever branches on which provider is active.
+ */
+
+export type ChatRole = "user" | "assistant";
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+}
+
+/** One unit of a streamed reply. "error" is terminal — callers stop reading after it. */
+export type AIStreamChunk = { type: "text"; text: string } | { type: "done" } | { type: "error"; error: string };
+
+export interface StreamChatParams {
+  systemPrompt: string;
+  messages: ChatMessage[];
+  signal?: AbortSignal;
+}
+
+export interface AIProvider {
+  readonly name: string;
+  streamChat(params: StreamChatParams): AsyncIterable<AIStreamChunk>;
+}
+
+export type AIProviderName = "anthropic" | "openai" | "gemini" | "mock";
+
+export interface QuizPerformanceContext {
+  attemptCount: number;
+  averageScore: number | null;
+  weakTopics: TopicPerformance[];
+  strongTopics: TopicPerformance[];
+}
+
+/**
+ * The ContextBuilder's output: everything the PromptBuilder needs to write a
+ * grounded system prompt, and nothing an LLM should ever be allowed to
+ * fabricate on its own (student identity, lesson content, quiz history).
+ */
+export interface ConversationContext {
+  board: { id: string; title: string };
+  schoolClass: { id: number; title: string };
+  subject: { id: number; title: string };
+  chapter: { id: string; title: string; description: string };
+  lesson: {
+    id: string;
+    title: string;
+    summary: string;
+    content: string | null;
+    analogy: string | null;
+    formula: string | null;
+    aiTeacherIntro: string | null;
+  };
+  quizPerformance: QuizPerformanceContext;
+}
+
+/** Input to the generic ChatService: provider-agnostic, UI-agnostic. */
+export interface ChatRequest {
+  provider?: AIProviderName;
+  messages: ChatMessage[];
+  context: ConversationContext;
+  signal?: AbortSignal;
+}
+
+/** A fully-resolved reply, for callers that don't need token-by-token streaming (batch jobs, future non-UI callers). */
+export interface ChatResponse {
+  content: string;
+  finishReason: "stop" | "aborted" | "error";
+  error?: string;
+}

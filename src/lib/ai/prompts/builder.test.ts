@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+
+import { buildSystemPrompt, buildStudentContextSection, buildLessonContextSection, buildFullSystemPrompt } from "./builder";
+import type { ConversationContext } from "../types";
+
+const baseContext: ConversationContext = {
+  board: { id: "cbse", title: "CBSE" },
+  schoolClass: { id: 10, title: "Class 10" },
+  subject: { id: 1, title: "Physics" },
+  chapter: { id: "ch1", title: "Motion", description: "Understanding motion" },
+  lesson: {
+    id: "l1",
+    title: "Newton's First Law",
+    summary: "The law of inertia",
+    content: "An object at rest stays at rest...",
+    analogy: "Think of a car braking suddenly",
+    formula: "F = ma",
+    aiTeacherIntro: "Let's talk about inertia",
+  },
+  quizPerformance: {
+    attemptCount: 0,
+    averageScore: null,
+    weakTopics: [],
+    strongTopics: [],
+  },
+};
+
+describe("buildSystemPrompt", () => {
+  it("returns the fixed tutor persona", () => {
+    expect(buildSystemPrompt()).toContain("AI Teacher");
+  });
+});
+
+describe("buildStudentContextSection", () => {
+  it("says no quizzes attempted yet when attemptCount is 0", () => {
+    expect(buildStudentContextSection(baseContext)).toContain("hasn't attempted any quizzes");
+  });
+
+  it("reports attempt count and average score when quizzes exist", () => {
+    const section = buildStudentContextSection({
+      ...baseContext,
+      quizPerformance: { attemptCount: 3, averageScore: 72, weakTopics: [], strongTopics: [] },
+    });
+    expect(section).toContain("3");
+    expect(section).toContain("72%");
+  });
+
+  it("includes weak and strong topics when present", () => {
+    const section = buildStudentContextSection({
+      ...baseContext,
+      quizPerformance: {
+        attemptCount: 2,
+        averageScore: 50,
+        weakTopics: [{ topic: "kinematics", correct: 1, total: 4, percent: 25 }],
+        strongTopics: [{ topic: "forces", correct: 4, total: 4, percent: 100 }],
+      },
+    });
+    expect(section).toContain("kinematics (25%)");
+    expect(section).toContain("forces (100%)");
+  });
+
+  it("omits weak/strong topic lines entirely when there are none — never fabricates a topic", () => {
+    const section = buildStudentContextSection(baseContext);
+    expect(section).not.toContain("Weak topics");
+    expect(section).not.toContain("Strong topics");
+  });
+});
+
+describe("buildLessonContextSection", () => {
+  it("always includes chapter, lesson title, and summary", () => {
+    const section = buildLessonContextSection(baseContext);
+    expect(section).toContain("Motion");
+    expect(section).toContain("Newton's First Law");
+    expect(section).toContain("The law of inertia");
+  });
+
+  it("omits optional fields (analogy/formula/intro) when absent", () => {
+    const section = buildLessonContextSection({
+      ...baseContext,
+      lesson: { ...baseContext.lesson, analogy: null, formula: null, aiTeacherIntro: null },
+    });
+    expect(section).not.toContain("Analogy:");
+    expect(section).not.toContain("Formula:");
+    expect(section).not.toContain("Suggested intro:");
+  });
+});
+
+describe("buildFullSystemPrompt", () => {
+  it("joins the system prompt, student context, and lesson context as separate labeled sections", () => {
+    const full = buildFullSystemPrompt(baseContext);
+    expect(full).toContain("AI Teacher");
+    expect(full).toContain("Student Context:");
+    expect(full).toContain("Lesson Context:");
+  });
+});
