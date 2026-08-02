@@ -24,15 +24,20 @@ model User {
   aiRateLimitHits      AiRateLimitHit[]
   aiUsageLogs          AiUsageLog[]
   chatSessions         ChatSession[]
+  couponRedemptions    CouponRedemption[]
+  invoices             Invoice[]
   lessonCompletions    LessonCompletion[]
   notes                Note[]
   notifications        Notification[]
   onboardingProfile    OnboardingProfile?
   passwordResetTokens  PasswordResetToken[]
+  paymentMethods       PaymentMethod[]
+  payments             Payment[]
   quizAttempts         QuizAttempt[]
   sessions             Session[]
   studySessions        StudySession[]
   studyTaskCompletions StudyTaskCompletion[]
+  subscription         Subscription?
   uploadedMedia        Media[]
   updatedBoards        Board[]               @relation("BoardUpdatedBy")
   updatedSchoolClasses SchoolClass[]         @relation("SchoolClassUpdatedBy")
@@ -693,4 +698,245 @@ model Media {
   createdAt    DateTime      @default(now())
 
   @@index([provider])
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionProvider {
+  RAZORPAY
+  MOCK
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PAID
+  VOID
+}
+
+enum PaymentMethodType {
+  CARD
+  UPI
+  NETBANKING
+  WALLET
+  OTHER
+}
+
+enum BillingEventStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum DiscountType {
+  FIXED
+  PERCENTAGE
+}
+
+/// A purchasable tier. Soft-deactivated via isActive, never hard-deleted --
+/// existing Subscriptions/Payments/Invoices must keep a valid planId forever.
+model Plan {
+  id              String          @id @default(cuid())
+  code            String          @unique
+  name            String
+  description     String?
+  price           Int
+  currency        String          @default("INR")
+  billingInterval BillingInterval
+  trialDays       Int             @default(0)
+  features        Json?
+  aiCredits       Int?
+  voiceMinutes    Int?
+  storageLimit    Int?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([isActive])
+}
+
+/// One row per user -- the user's current subscription state, updated in
+/// place across its lifecycle (trial -> active -> cancelled -> resubscribed).
+/// @@unique([userId]) is the actual "no duplicate subscriptions" enforcement.
+/// Full payment/invoice history lives in Payment/Invoice, not here.
+model Subscription {
+  id                     String               @id @default(cuid())
+  userId                 String               @unique
+  planId                 String
+  provider               SubscriptionProvider
+  providerCustomerId     String?
+  providerSubscriptionId String?              @unique
+  status                 SubscriptionStatus   @default(TRIALING)
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  trialStart             DateTime?
+  trialEnd               DateTime?
+  cancelAtPeriodEnd      Boolean              @default(false)
+  cancelledAt            DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan     Plan      @relation(fields: [planId], references: [id])
+  payments Payment[]
+  invoices Invoice[]
+
+  @@index([status])
+}
+
+/// Append-only payment attempt log -- never updated into a "current state"
+/// row like Subscription; every attempt (success or failure) is its own row.
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  subscriptionId    String?
+  providerPaymentId String?       @unique
+  providerOrderId   String?       @unique
+  amount            Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  invoice      Invoice?
+
+  @@index([userId, status])
+  @@index([subscriptionId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  userId         String
+  subscriptionId String?
+  paymentId      String?       @unique
+  invoiceNumber  String        @unique
+  amount         Int
+  taxAmount      Int           @default(0)
+  currency       String        @default("INR")
+  status         InvoiceStatus @default(ISSUED)
+  issuedAt       DateTime      @default(now())
+  paidAt         DateTime?
+  downloadUrl    String?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  payment      Payment?      @relation(fields: [paymentId], references: [id])
+
+  @@index([userId, status])
+  @@index([subscriptionId])
+}
+
+/// A saved payment method reference -- never raw card data (PCI compliance
+/// stays with Razorpay). providerMethodId is their token/reference only.
+model PaymentMethod {
+  id                 String               @id @default(cuid())
+  userId             String
+  provider           SubscriptionProvider
+  providerCustomerId String
+  providerMethodId   String               @unique
+  type               PaymentMethodType
+  last4              String?
+  brand              String?
+  isDefault          Boolean              @default(false)
+  createdAt          DateTime             @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Idempotency ledger for provider webhooks. providerEventId's uniqueness
+/// IS the dedup mechanism Batch 5's webhook route relies on.
+model BillingEvent {
+  id              String               @id @default(cuid())
+  provider        SubscriptionProvider
+  providerEventId String               @unique
+  eventType       String
+  payloadHash     String
+  processedAt     DateTime?
+  status          BillingEventStatus   @default(PENDING)
+  error           String?
+  createdAt       DateTime             @default(now())
+
+  @@index([status])
+  @@index([eventType])
+}
+
+model Coupon {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  discountType      DiscountType
+  discountValue     Int
+  maxRedemptions    Int?
+  perUserLimit      Int          @default(1)
+  startsAt          DateTime?
+  endsAt            DateTime?
+  isActive          Boolean      @default(true)
+  applicablePlanIds String[]     @default([])
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  redemptions CouponRedemption[]
+
+  @@index([isActive])
+}
+
+/// couponId has no onDelete: Cascade -- redeeming a coupon should block its
+/// hard deletion (admins deactivate via isActive instead), preserving the
+/// financial record of every discount ever applied.
+model CouponRedemption {
+  id              String   @id @default(cuid())
+  couponId        String
+  userId          String
+  paymentId       String?
+  discountApplied Int
+  redeemedAt      DateTime @default(now())
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([couponId, userId])
+  @@index([userId])
+}
+
+/// General-purpose admin audit trail (Batch 9 writes to this for every
+/// billing admin action). actorId is a plain scalar, not a relation --
+/// same reasoning as AiUsageLog.chatSessionId -- so the log survives even
+/// if the acting admin's account is later deleted.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
 }

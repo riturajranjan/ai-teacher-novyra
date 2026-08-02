@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "generate:icons": "node scripts/generate-pwa-icons.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
