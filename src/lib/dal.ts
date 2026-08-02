@@ -23,6 +23,7 @@ export const getCurrentUser = cache(async () => {
       image: true,
       emailVerified: true,
       createdAt: true,
+      role: true,
     },
   });
 });
@@ -124,9 +125,7 @@ export const getOnboardingProfile = cache(async () => {
   });
 });
 
-export type OnboardingProfileWithRelations = NonNullable<
-  Awaited<ReturnType<typeof getOnboardingProfile>>
->;
+export type OnboardingProfileWithRelations = NonNullable<Awaited<ReturnType<typeof getOnboardingProfile>>>;
 
 export type { OnboardingStep } from "@/lib/onboardingSteps";
 export { onboardingStepPath, getFirstMissingRequirementStep, getFirstIncompleteStep } from "@/lib/onboardingSteps";
@@ -197,10 +196,14 @@ export const getLessonDetail = cache(async (chapterId: string, lessonId: string)
     },
     include: {
       chapter: { include: { subject: true } },
+      // Draft (PLACEHOLDER) quizzes/flashcards are CMS-authored but not yet
+      // published -- excluded here the same way an unselected subject is,
+      // rather than shown to students mid-authoring.
       quizzes: {
+        where: { status: "PUBLISHED" },
         include: { questions: { include: { options: { orderBy: { order: "asc" } } }, orderBy: { order: "asc" } } },
       },
-      flashcards: { orderBy: { order: "asc" } },
+      flashcards: { where: { status: "PUBLISHED" }, orderBy: { order: "asc" } },
       notes: { where: { userId: user.id } },
       completions: { where: { userId: user.id } },
     },

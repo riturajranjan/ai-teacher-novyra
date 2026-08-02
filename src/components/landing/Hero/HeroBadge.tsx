@@ -1,5 +1,3 @@
-import { Sparkles } from "lucide-react";
-
 export default function HeroBadge() {
   return (
     <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">

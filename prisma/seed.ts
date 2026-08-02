@@ -9,6 +9,7 @@ import { PrismaClient } from "@prisma/client";
 
 import { seedLearningContent } from "./seed/content";
 import { seedDemoUser } from "./seed/demoUser";
+import { seedAdminUser } from "./seed/adminUser";
 
 // Uses DIRECT_URL (unpooled), not the default pooled DATABASE_URL — a long
 // sequential script making many small round-trips over several minutes was
@@ -53,19 +54,74 @@ const classes = [
 
 // Mirrors src/constants/subjects.ts (chapters -> chapterCount).
 const subjects = [
-  { id: 1, title: "Physics", description: "Mechanics, Electricity, Modern Physics", chapterCount: 12, level: "Advanced", badge: "POPULAR", icon: "flare" },
-  { id: 2, title: "Chemistry", description: "Organic, Inorganic, Physical", chapterCount: 15, level: "Advanced", badge: "TRENDING", icon: "menu_book" },
-  { id: 3, title: "Biology", description: "Botany, Zoology, Genetics", chapterCount: 18, level: "Intermediate", icon: "vital_signs" },
-  { id: 4, title: "Mathematics", description: "Algebra, Geometry, Calculus", chapterCount: 24, level: "Expert", badge: "TOP PICK", icon: "architecture" },
+  {
+    id: 1,
+    title: "Physics",
+    description: "Mechanics, Electricity, Modern Physics",
+    chapterCount: 12,
+    level: "Advanced",
+    badge: "POPULAR",
+    icon: "flare",
+  },
+  {
+    id: 2,
+    title: "Chemistry",
+    description: "Organic, Inorganic, Physical",
+    chapterCount: 15,
+    level: "Advanced",
+    badge: "TRENDING",
+    icon: "menu_book",
+  },
+  {
+    id: 3,
+    title: "Biology",
+    description: "Botany, Zoology, Genetics",
+    chapterCount: 18,
+    level: "Intermediate",
+    icon: "vital_signs",
+  },
+  {
+    id: 4,
+    title: "Mathematics",
+    description: "Algebra, Geometry, Calculus",
+    chapterCount: 24,
+    level: "Expert",
+    badge: "TOP PICK",
+    icon: "architecture",
+  },
 ];
 
 // Mirrors src/constants/learningStyles.ts.
 const learningStyles = [
-  { id: "reading", title: "Reading", description: "Detailed explanations, Smart Notes", icon: "menu_book", color: "#C0C1FF" },
+  {
+    id: "reading",
+    title: "Reading",
+    description: "Detailed explanations, Smart Notes",
+    icon: "menu_book",
+    color: "#C0C1FF",
+  },
   { id: "visual", title: "Visual Learning", description: "Diagrams, Animations", icon: "movie", color: "#45D9FF" },
-  { id: "voice", title: "Voice Learning", description: "AI Teacher, Audio Lessons", icon: "podcasts", color: "#B8C4FF" },
-  { id: "practice", title: "Practice First", description: "Exercises, Problem Solving", icon: "science", color: "#FFB4AB" },
-  { id: "conversation", title: "AI Conversation", description: "Interactive Chat, Doubts", icon: "forum", color: "#C0C1FF" },
+  {
+    id: "voice",
+    title: "Voice Learning",
+    description: "AI Teacher, Audio Lessons",
+    icon: "podcasts",
+    color: "#B8C4FF",
+  },
+  {
+    id: "practice",
+    title: "Practice First",
+    description: "Exercises, Problem Solving",
+    icon: "science",
+    color: "#FFB4AB",
+  },
+  {
+    id: "conversation",
+    title: "AI Conversation",
+    description: "Interactive Chat, Doubts",
+    icon: "forum",
+    color: "#C0C1FF",
+  },
   { id: "revision", title: "Revision Mode", description: "Flashcards, Memory Tricks", icon: "quiz", color: "#45D9FF" },
 ];
 
@@ -100,7 +156,11 @@ async function main() {
   }
 
   for (const learningStyle of learningStyles) {
-    await prisma.learningStyle.upsert({ where: { id: learningStyle.id }, create: learningStyle, update: learningStyle });
+    await prisma.learningStyle.upsert({
+      where: { id: learningStyle.id },
+      create: learningStyle,
+      update: learningStyle,
+    });
   }
 
   for (const targetScore of targetScores) {
@@ -141,6 +201,7 @@ async function main() {
 
   await seedLearningContent(prisma);
   await seedDemoUser(prisma);
+  await seedAdminUser(prisma);
 }
 
 main()

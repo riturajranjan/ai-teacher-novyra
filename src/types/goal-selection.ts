@@ -1,1 +1,1 @@
-export type { TargetScore, DailyGoal } from "@prisma/client";
+export type { DailyGoal } from "@prisma/client";

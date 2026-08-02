@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, Sparkles, Rocket, Database } from "lucide-react";
+import { Sparkles, Rocket, Database } from "lucide-react";
 import Image from "next/image";
 
 export default function LeftIllustration() {
@@ -26,20 +26,11 @@ export default function LeftIllustration() {
 
       {/* Floating Icons */}
 
-      <Sparkles
-        size={34}
-        className="absolute left-16 top-32 animate-float text-[#8083FF]/50"
-      />
+      <Sparkles size={34} className="absolute left-16 top-32 animate-float text-[#8083FF]/50" />
 
-      <Rocket
-        size={28}
-        className="absolute right-16 top-48 animate-float text-cyan-400/40"
-      />
+      <Rocket size={28} className="absolute right-16 top-48 animate-float text-cyan-400/40" />
 
-      <Database
-        size={34}
-        className="absolute bottom-44 left-10 animate-float text-[#B8C4FF]/40"
-      />
+      <Database size={34} className="absolute bottom-44 left-10 animate-float text-[#B8C4FF]/40" />
 
       {/* Content */}
 
@@ -65,7 +56,8 @@ export default function LeftIllustration() {
               border
               border-white/10
               bg-[#151D31]
-            ">
+            "
+          >
             {/* Middle Ring */}
 
             <div
@@ -79,7 +71,8 @@ export default function LeftIllustration() {
                 border
                 border-[#8083FF]/20
                 bg-[#1B2440]
-              ">
+              "
+            >
               {/* Avatar */}
 
               <div
@@ -93,7 +86,8 @@ export default function LeftIllustration() {
                   rounded-full
                   border-2
                   border-[#C0C1FF]
-                ">
+                "
+              >
                 <Image
                   src="/drnovya.jpg"
                   alt="Dr Nova"
@@ -117,7 +111,8 @@ export default function LeftIllustration() {
             leading-[64px]
             tracking-[-0.03em]
             text-white
-          ">
+          "
+        >
           Your AI Teacher Is
           <br />
           <span className="text-[#C0C1FF]">Getting Ready.</span>
@@ -133,9 +128,9 @@ export default function LeftIllustration() {
             text-[22px]
             leading-9
             text-[#9CA3AF]
-          ">
-          Dr. Nova is analyzing your learning profile to build an AI classroom
-          designed only for you.
+          "
+        >
+          Dr. Nova is analyzing your learning profile to build an AI classroom designed only for you.
         </p>
       </div>
     </section>

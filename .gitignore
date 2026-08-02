@@ -37,6 +37,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local media storage (LocalMediaProvider) — dev-only uploaded files, tracked via the Media table
+/storage/uploads
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# husky internals
+.husky/_

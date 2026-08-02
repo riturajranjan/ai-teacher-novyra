@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
 
 import OptionCard from "../components/OptionCard";
 import { Question } from "@/types/quiz";
@@ -12,16 +11,9 @@ interface AnswerOptionsProps {
   reviewMode?: boolean;
 
   onAnswerSelect?: (optionId: string) => void;
-
-  className?: string;
 }
 
-export default function AnswerOptions({
-  question,
-  reviewMode = false,
-  onAnswerSelect,
-  className,
-}: AnswerOptionsProps) {
+export default function AnswerOptions({ question, reviewMode = false, onAnswerSelect }: AnswerOptionsProps) {
   const [selected, setSelected] = useState(question.selectedAnswer ?? "");
 
   function handleSelect(optionId: string) {
@@ -39,8 +31,7 @@ export default function AnswerOptions({
 
         const isCorrect = reviewMode && option.id === question.correctAnswer;
 
-        const isIncorrect =
-          reviewMode && isSelected && option.id !== question.correctAnswer;
+        const isIncorrect = reviewMode && isSelected && option.id !== question.correctAnswer;
 
         return (
           <OptionCard

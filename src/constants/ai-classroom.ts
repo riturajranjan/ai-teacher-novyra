@@ -1,12 +1,4 @@
-import { LearningMode, JourneyStep, ModuleCard } from "@/types/ai-classroom";
-
-export const learningModes: LearningMode[] = [
-  { id: "learn", title: "Learn" },
-  { id: "practice", title: "Practice" },
-  { id: "revision", title: "Revision" },
-  { id: "exam", title: "Exam" },
-  { id: "doubt", title: "Doubt" },
-];
+import { JourneyStep } from "@/types/ai-classroom";
 
 export const journeySteps: JourneyStep[] = [
   {
@@ -33,19 +25,5 @@ export const journeySteps: JourneyStep[] = [
     id: 5,
     title: "Quiz",
     status: "locked",
-  },
-];
-
-export const modules: ModuleCard[] = [
-  {
-    id: 1,
-    title: "Newton's First Law",
-    description:
-      "An object at rest remains at rest, and an object in motion remains in motion unless acted upon by an external force.",
-
-    analogy:
-      "Think of a lazy cat lying on the sofa. It won't move until someone pushes it.",
-
-    formula: "ΣF = 0",
   },
 ];

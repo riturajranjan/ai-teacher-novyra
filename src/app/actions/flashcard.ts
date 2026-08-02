@@ -31,7 +31,7 @@ export async function reviewFlashcard(input: { flashcardId: string }): Promise<R
   }
 
   const flashcard = await prisma.flashcard.findFirst({
-    where: { id: flashcardId, lesson: { chapter: { subjectId: { in: selectedSubjectIds } } } },
+    where: { id: flashcardId, status: "PUBLISHED", lesson: { chapter: { subjectId: { in: selectedSubjectIds } } } },
     select: {
       id: true,
       lessonId: true,

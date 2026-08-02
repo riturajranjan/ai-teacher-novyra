@@ -30,7 +30,8 @@ export default function VoiceOverlay({ open, onClose }: VoiceOverlayProps) {
       bg-background/95
 
       backdrop-blur-3xl
-    ">
+    "
+    >
       {/* Glow */}
 
       <div
@@ -92,7 +93,8 @@ export default function VoiceOverlay({ open, onClose }: VoiceOverlayProps) {
         gap-2
 
         h-24
-      ">
+      "
+      >
         {Array.from({ length: 18 }).map((_, i) => (
           <span
             key={i}
@@ -123,8 +125,9 @@ export default function VoiceOverlay({ open, onClose }: VoiceOverlayProps) {
           font-bold
 
           ai-gradient-text
-        ">
-          I'm Listening...
+        "
+        >
+          I&apos;m Listening...
         </h2>
 
         <p
@@ -136,7 +139,8 @@ export default function VoiceOverlay({ open, onClose }: VoiceOverlayProps) {
           leading-8
 
           text-on-surface-variant
-        ">
+        "
+        >
           Ask anything about Physics.
           <br />
           Example:
@@ -177,7 +181,8 @@ export default function VoiceOverlay({ open, onClose }: VoiceOverlayProps) {
         hover:bg-primary/10
 
         transition-all
-      ">
+      "
+      >
         <X size={28} />
       </button>
     </div>

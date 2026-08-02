@@ -4,7 +4,6 @@ import PersonalInformation from "./PersonalInformation";
 import Learning from "./Learning";
 import AIPersona from "./AIPersona";
 import Appearance from "./Appearance";
-import Notifications from "./Notifications";
 import Subscription from "./Subscription";
 import DangerZone from "./DangerZone";
 

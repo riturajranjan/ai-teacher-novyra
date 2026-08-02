@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+build
+coverage
+storage/uploads
+prisma/migrations
+prisma/migrations_archive
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo

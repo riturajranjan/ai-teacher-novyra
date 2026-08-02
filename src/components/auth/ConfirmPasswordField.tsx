@@ -7,10 +7,7 @@ interface PasswordFieldProps {
   onChange?: (value: string) => void;
 }
 
-export default function ConfirmPasswordField({
-  value,
-  onChange,
-}: PasswordFieldProps) {
+export default function ConfirmPasswordField({ value, onChange }: PasswordFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -29,9 +26,11 @@ export default function ConfirmPasswordField({
         />
         <button
           className="absolute right-4 top-6 -translate-y-1/2 text-on-surface-variant/60 hover:text-on-surface"
-          type="button">
+          type="button"
+          onClick={() => setShowPassword((prev) => !prev)}
+        >
           <span className="material-symbols-outlined" id="password-toggle-icon">
-            visibility
+            {showPassword ? "visibility_off" : "visibility"}
           </span>
         </button>
       </div>

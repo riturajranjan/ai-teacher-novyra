@@ -7,7 +7,6 @@ import LearningModes from "./LearningModes";
 import BottomActions from "./BottomActions";
 import VoiceOverlay from "./VoiceOverlay";
 import MobileMenu from "../layout/MobileMenu";
-import Header from "../layout/Header";
 import { MobileHeader } from "../dashboard/mobile";
 
 export default function MobileClassroom() {
@@ -15,7 +14,7 @@ export default function MobileClassroom() {
 
   return (
     <>
-       <MobileHeader />
+      <MobileHeader />
       <main
         className="
         lg:hidden
@@ -27,7 +26,8 @@ export default function MobileClassroom() {
         pb-72
 
         space-y-6
-      ">
+      "
+      >
         {/* Hero */}
 
         <Hero />

@@ -2,7 +2,8 @@ const ParentsTrust = () => {
   return (
     <section
       className="py-section-gap px-margin-desktop max-w-container-max mx-auto transition-all duration-1000 ease-out opacity-100 translate-y-0"
-      id="parents">
+      id="parents"
+    >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-8">
           <h2 className="font-headline-lg text-on-surface text-[44px]">
@@ -10,20 +11,16 @@ const ParentsTrust = () => {
             <span className="text-gradient-primary">Novyra Academy AI</span>
           </h2>
           <p className="text-on-surface-variant text-body-lg">
-            We believe education is a partnership. We provide parents with
-            complete transparency into their child's growth.
+            We believe education is a partnership. We provide parents with complete transparency into their child&apos;s
+            growth.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  analytics
-                </span>
+                <span className="material-symbols-outlined text-primary text-[20px]">analytics</span>
               </div>
               <div>
-                <p className="font-bold text-on-surface">
-                  Weekly Progress Reports
-                </p>
+                <p className="font-bold text-on-surface">Weekly Progress Reports</p>
                 <p className="text-sm text-on-surface-variant mt-1">
                   Deep insights into subject mastery and time spent.
                 </p>
@@ -31,9 +28,7 @@ const ParentsTrust = () => {
             </div>
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  shield_person
-                </span>
+                <span className="material-symbols-outlined text-primary text-[20px]">shield_person</span>
               </div>
               <div>
                 <p className="font-bold text-on-surface">Safe AI Environment</p>
@@ -44,14 +39,10 @@ const ParentsTrust = () => {
             </div>
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  insights
-                </span>
+                <span className="material-symbols-outlined text-primary text-[20px]">insights</span>
               </div>
               <div>
-                <p className="font-bold text-on-surface">
-                  Performance Insights
-                </p>
+                <p className="font-bold text-on-surface">Performance Insights</p>
                 <p className="text-sm text-on-surface-variant mt-1">
                   AI predicts board exam scores based on current trends.
                 </p>
@@ -59,14 +50,12 @@ const ParentsTrust = () => {
             </div>
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  notifications_active
-                </span>
+                <span className="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
               </div>
               <div>
                 <p className="font-bold text-on-surface">Milestone Alerts</p>
                 <p className="text-sm text-on-surface-variant mt-1">
-                  Celebrate your child's learning wins with live notifications.
+                  Celebrate your child&apos;s learning wins with live notifications.
                 </p>
               </div>
             </div>
@@ -82,48 +71,34 @@ const ParentsTrust = () => {
                 />
               </div>
               <div>
-                <p className="font-bold text-on-surface">
-                  Parent Dashboard Preview
-                </p>
-                <p className="text-[12px] text-green-500 font-bold uppercase tracking-widest">
-                  Active Monitoring
-                </p>
+                <p className="font-bold text-on-surface">Parent Dashboard Preview</p>
+                <p className="text-[12px] text-green-500 font-bold uppercase tracking-widest">Active Monitoring</p>
               </div>
             </div>
             {/* Sample Data Viz */}
             <div className="space-y-6">
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-on-surface-variant">
-                    Aryan's Physics Mastery
-                  </span>
+                  <span className="text-on-surface-variant">Aryan&apos;s Physics Mastery</span>
                   <span className="text-primary font-bold">88%</span>
                 </div>
                 <div className="h-3 w-full bg-white/5 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary rounded-full"
-                    style={{ width: "88%" }}
-                  />
+                  <div className="h-full bg-primary rounded-full" style={{ width: "88%" }} />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-on-surface-variant">
-                    Weekly Study Goal
-                  </span>
+                  <span className="text-on-surface-variant">Weekly Study Goal</span>
                   <span className="text-tertiary font-bold">Completed</span>
                 </div>
                 <div className="h-3 w-full bg-white/5 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-tertiary rounded-full"
-                    style={{ width: "100%" }}
-                  />
+                  <div className="h-full bg-tertiary rounded-full" style={{ width: "100%" }} />
                 </div>
               </div>
               <div className="p-4 bg-primary/5 rounded-2xl border border-primary/20">
                 <p className="text-[12px] italic text-on-surface-variant">
-                  "Aryan cleared 12 doubts about Newton's Laws this week. His
-                  confidence score improved by 15%."
+                  &ldquo;Aryan cleared 12 doubts about Newton&apos;s Laws this week. His confidence score improved by
+                  15%.&rdquo;
                 </p>
               </div>
             </div>

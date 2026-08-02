@@ -50,7 +50,7 @@ export async function submitQuizAttempt(input: {
   }
 
   const quiz = await prisma.quiz.findFirst({
-    where: { id: quizId, lesson: { chapter: { subjectId: { in: selectedSubjectIds } } } },
+    where: { id: quizId, status: "PUBLISHED", lesson: { chapter: { subjectId: { in: selectedSubjectIds } } } },
     select: {
       id: true,
       title: true,
@@ -71,7 +71,8 @@ export async function submitQuizAttempt(input: {
   const gradedResponses = quiz.questions.map((question) => {
     const selectedOptionId = responseByQuestionId.get(question.id) ?? null;
     const isCorrect =
-      selectedOptionId !== null && question.options.some((option) => option.id === selectedOptionId && option.isCorrect);
+      selectedOptionId !== null &&
+      question.options.some((option) => option.id === selectedOptionId && option.isCorrect);
     if (isCorrect) correctAnswers++;
     return { questionId: question.id, selectedOptionId, isCorrect, topic: question.topic };
   });

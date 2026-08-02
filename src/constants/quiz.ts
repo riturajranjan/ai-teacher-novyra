@@ -1,20 +1,4 @@
-import { Question, QuizStats, QuestionNavigatorItem, AIHint } from "@/types/quiz";
-
-export const quizStats: QuizStats = {
-  totalQuestions: 25,
-
-  answered: 7,
-
-  remaining: 18,
-
-  flagged: 1,
-
-  scorePrediction: 88,
-
-  confidence: 92,
-
-  learningVelocity: 1.2,
-};
+import { Question } from "@/types/quiz";
 
 export const question: Question = {
   id: 8,
@@ -27,8 +11,7 @@ export const question: Question = {
 
   title: "Physics: Newton's Laws of Motion",
 
-  description:
-    "A block of mass m = 5kg is resting on a rough horizontal surface...",
+  description: "A block of mass m = 5kg is resting on a rough horizontal surface...",
 
   options: [
     {
@@ -69,51 +52,3 @@ export const question: Question = {
 
   timeLimit: 120,
 };
-
-export const navigator: QuestionNavigatorItem[] = Array.from(
-  { length: 25 },
-  (_, i) => ({
-    id: i + 1,
-
-    status:
-      i < 5
-        ? "answered"
-        : i === 5
-          ? "flagged"
-          : i === 7
-            ? "current"
-            : "unvisited",
-  }),
-);
-
-export const aiHints: AIHint[] = [
-  {
-    title: "Small Hint",
-
-    description: "Think about the Normal force.",
-
-    xpCost: 2,
-
-    type: "small",
-  },
-
-  {
-    title: "Visual Hint",
-
-    description: "Show interactive force diagram.",
-
-    xpCost: 5,
-
-    type: "visual",
-  },
-
-  {
-    title: "Explain in Hindi",
-
-    description: "Translate explanation.",
-
-    xpCost: 0,
-
-    type: "translate",
-  },
-];

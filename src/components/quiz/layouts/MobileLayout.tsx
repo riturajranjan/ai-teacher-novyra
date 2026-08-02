@@ -1,13 +1,11 @@
 "use client";
 
-import { aiHints, navigator, question, quizStats } from "@/constants/quiz";
+import { question } from "@/constants/quiz";
 
 import QuizHeader from "../sections/QuizHeader";
 import QuestionCard from "../sections/QuestionCard";
 import AnswerOptions from "../sections/AnswerOptions";
 import AICoach from "../sections/AICoach";
-import QuestionNavigator from "../sections/QuestionNavigator";
-import QuizFooter from "../sections/QuizFooter";
 
 export default function MobileLayout() {
   return (
@@ -36,9 +34,7 @@ export default function MobileLayout() {
         {/* Main Actions */}
         <div className="px-margin-mobile py-4 flex items-center justify-between gap-3">
           <button className="flex-1 h-12 flex items-center justify-center gap-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-bold text-label-md transition-all active:scale-95">
-            <span className="material-symbols-outlined text-[20px]">
-              arrow_back
-            </span>
+            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             Previous
           </button>
           <button className="w-12 h-12 flex items-center justify-center rounded-xl bg-surface-container text-on-surface-variant hover:text-error transition-all active:scale-95">
@@ -46,9 +42,7 @@ export default function MobileLayout() {
           </button>
           <button className="flex-1 h-12 flex items-center justify-center gap-2 rounded-xl bg-primary text-on-primary font-bold text-label-md shadow-lg shadow-primary/20 transition-all active:scale-95">
             Submit Answer
-            <span className="material-symbols-outlined text-[20px]">
-              arrow_forward
-            </span>
+            <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
           </button>
         </div>
         {/* Question Navigator (Swipeable) */}

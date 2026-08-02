@@ -1,5 +1,4 @@
 import Image from "next/image";
-import ProgressHeader from "../ProgressHeader";
 
 interface DesktopHeroProps {
   step: number;
@@ -46,8 +45,8 @@ export default function DesktopHero({ step, totalSteps }: DesktopHeroProps) {
               Let&apos;s build your personalized classroom.
             </h1>
             <p className="text-on-surface-variant text-body-lg font-body-lg">
-              Choose your class to unlock a customized AI learning experience
-              tailored to your specific curriculum and goals.
+              Choose your class to unlock a customized AI learning experience tailored to your specific curriculum and
+              goals.
             </p>
           </div>
         </div>

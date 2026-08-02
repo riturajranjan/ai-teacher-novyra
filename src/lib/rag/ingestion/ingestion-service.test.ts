@@ -1,13 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const extractText = vi.fn(async () => [{ text: "Some extracted text." }]);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Args = any;
+
+const extractText = vi.fn(async (buffer: Args, sourceType: Args) => {
+  void buffer;
+  void sourceType;
+  return [{ text: "Some extracted text." }];
+});
 vi.mock("./extract-text", () => ({ extractText }));
 
 const embed = vi.fn(async (texts: string[]) => texts.map(() => [0.1, 0.2, 0.3]));
 const getEmbeddingProvider = vi.fn(() => ({ name: "local", dimensions: 3, embed }));
 vi.mock("../embeddings/embedding-provider", () => ({ getEmbeddingProvider }));
 
-const createDocumentWithChunks = vi.fn(async () => ({ id: "doc-1", chunks: [{ id: "chunk-1" }] }));
+const createDocumentWithChunks = vi.fn(async (input: Args) => {
+  void input;
+  return { id: "doc-1", chunks: [{ id: "chunk-1" }] };
+});
 vi.mock("./ingestion-dal", () => ({ createDocumentWithChunks }));
 
 const { ingestDocument } = await import("./ingestion-service");
@@ -49,7 +59,12 @@ describe("ingestDocument", () => {
     extractText.mockResolvedValue([{ text: "Paragraph one.\n\nParagraph two." }]);
     embed.mockImplementation(async (texts: string[]) => texts.map((_, i) => [i, i, i]));
 
-    await ingestDocument({ title: "Doc", sourceType: "TEXT", buffer: Buffer.from("x"), chunking: { maxChunkSize: 5 } });
+    await ingestDocument({
+      title: "Doc",
+      sourceType: "TEXT",
+      buffer: Buffer.from("x"),
+      chunking: { maxChunkSize: 20 },
+    });
 
     const chunksArg = createDocumentWithChunks.mock.calls[0][0].chunks;
     expect(chunksArg.map((c: { embedding: number[] }) => c.embedding)).toEqual([

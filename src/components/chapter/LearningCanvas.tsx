@@ -1,8 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { Search, Pencil, RotateCcw, Play, RotateCw } from "lucide-react";
-
 export default function LearningCanvas() {
   return (
     <div
@@ -12,11 +9,10 @@ export default function LearningCanvas() {
           "--mouse-x": "18px",
           "--mouse-y": "223.5px",
         } as React.CSSProperties
-      }>
+      }
+    >
       <div className="absolute top-6 left-6 z-10 flex items-center gap-4">
-        <h3 className="font-headline-md text-white">
-          Dynamic Interactive Canvas
-        </h3>
+        <h3 className="font-headline-md text-white">Dynamic Interactive Canvas</h3>
         <span className="px-2 py-0.5 bg-green-500/10 text-green-400 text-[10px] rounded border border-green-500/20 uppercase font-bold tracking-widest">
           Live Simulation
         </span>
@@ -41,7 +37,8 @@ export default function LearningCanvas() {
           style={{
             backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
             backgroundSize: "32px 32px",
-          }}></div>
+          }}
+        ></div>
 
         <div className="relative w-full h-full">
           <img
@@ -75,7 +72,8 @@ export default function LearningCanvas() {
           <span
             className="material-symbols-outlined"
             data-icon="play_arrow"
-            style={{ fontVariationSettings: "'FILL' 1" }}>
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
             play_arrow
           </span>
         </button>

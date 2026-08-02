@@ -13,7 +13,6 @@ import ClassGrid from "./ClassGrid";
 import AIClassInfo from "./AIClassInfo";
 
 import FooterActions from "../FooterActions";
-import MobileHeader from "./MobileHeader";
 
 interface ChooseClassProps {
   classes: SchoolClass[];
@@ -69,8 +68,8 @@ export default function ChooseClass({ classes, boardTitle, initialClassId }: Cho
                 Choose Your Class
               </h1>
               <p className="text-on-surface-variant leading-relaxed">
-                Select your class to personalize your AI learning journey.
-                We&apos;ll tailor your curriculum accordingly.
+                Select your class to personalize your AI learning journey. We&apos;ll tailor your curriculum
+                accordingly.
               </p>
             </section>
 
@@ -79,11 +78,7 @@ export default function ChooseClass({ classes, boardTitle, initialClassId }: Cho
                 <h2 className=" text-headline-md mb-2">Choose Your Class</h2>
               </div>
               {/* Class Grid */}
-              <ClassGrid
-                classes={classes}
-                selectedClass={selectedClass}
-                onSelect={setSelectedClass}
-              />
+              <ClassGrid classes={classes} selectedClass={selectedClass} onSelect={setSelectedClass} />
               {/* AI Preview Panel */}
               {currentClass && (
                 <AIClassInfo

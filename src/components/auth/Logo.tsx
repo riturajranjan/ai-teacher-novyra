@@ -1,10 +1,6 @@
 import Image from "next/image";
 
-interface LogoProps {
-  compact?: boolean;
-}
-
-export default function Logo({ compact = false }: LogoProps) {
+export default function Logo() {
   return (
     <>
       {" "}
@@ -18,12 +14,9 @@ export default function Logo({ compact = false }: LogoProps) {
         />
       </div>
       <div className="space-y-stack-sm">
-        <h1 className="font-display-xl text-display-xl text-on-background">
-          Welcome Back 👋
-        </h1>
+        <h1 className="font-display-xl text-display-xl text-on-background">Welcome Back 👋</h1>
         <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md">
-          Continue your personalized AI learning journey with the world&apos;s
-          most advanced tutoring system.
+          Continue your personalized AI learning journey with the world&apos;s most advanced tutoring system.
         </p>
       </div>
     </>

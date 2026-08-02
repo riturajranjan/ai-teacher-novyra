@@ -20,6 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Documentation
+
+- [Architecture](docs/architecture.md) — folder structure, DAL pattern, Server Actions, routing, auth flow
+- [Database](docs/database.md) — schema, model relationships, migration workflow
+- [Onboarding](docs/onboarding.md) — the student onboarding flow
+- [Dashboard](docs/dashboard.md) — dashboard data and gamification
+- [AI & RAG](docs/ai.md) — the AI Teacher chat stack and the RAG foundation
+- [Deployment](docs/deployment.md) — env vars, build/deploy steps, known caveats
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

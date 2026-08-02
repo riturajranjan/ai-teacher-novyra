@@ -9,11 +9,7 @@ interface PasswordFieldProps {
   isforget?: boolean;
 }
 
-export default function PasswordField({
-  value,
-  onChange,
-  isforget,
-}: PasswordFieldProps) {
+export default function PasswordField({ value, onChange, isforget }: PasswordFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -21,9 +17,7 @@ export default function PasswordField({
       <div className="flex justify-between">
         <label className="  text-on-surface-variant">Password</label>
         {isforget && (
-          <Link
-            className="text-primary   hover:underline"
-            href="/forgot-password">
+          <Link className="text-primary   hover:underline" href="/forgot-password">
             Forgot Password ?
           </Link>
         )}
@@ -39,9 +33,11 @@ export default function PasswordField({
         />
         <button
           className="absolute right-4 top-6 -translate-y-1/2 text-on-surface-variant/60 hover:text-on-surface"
-          type="button">
+          type="button"
+          onClick={() => setShowPassword((prev) => !prev)}
+        >
           <span className="material-symbols-outlined" id="password-toggle-icon">
-            visibility
+            {showPassword ? "visibility_off" : "visibility"}
           </span>
         </button>
       </div>

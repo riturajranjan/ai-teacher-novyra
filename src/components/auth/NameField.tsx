@@ -1,7 +1,5 @@
 "use client";
 
-import { User } from "lucide-react";
-
 interface NameFieldProps {
   value?: string;
   onChange?: (value: string) => void;

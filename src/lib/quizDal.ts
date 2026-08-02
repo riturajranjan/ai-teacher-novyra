@@ -92,6 +92,7 @@ export const getQuizForPlayer = cache(
       where: {
         id: quizId,
         lessonId,
+        status: "PUBLISHED",
         lesson: { chapterId, chapter: { id: chapterId, subjectId } },
       },
       select: {

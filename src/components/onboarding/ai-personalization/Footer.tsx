@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Bolt } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 interface FooterProps {
   onBack?: () => void;
@@ -23,7 +22,8 @@ export default function Footer({ onBack, onContinue }: FooterProps) {
         lg:flex-row
         lg:items-center
         lg:justify-between
-      ">
+      "
+    >
       {/* Back */}
 
       <button
@@ -40,7 +40,8 @@ export default function Footer({ onBack, onContinue }: FooterProps) {
           hover:bg-white/5
           hover:text-white
           hidden 
-        ">
+        "
+      >
         <ArrowLeft size={18} />
         Back
       </button>
@@ -55,7 +56,8 @@ export default function Footer({ onBack, onContinue }: FooterProps) {
 
           lg:flex-row
           lg:items-center
-        ">
+        "
+      >
         {/* Status */}
 
         <div className="hidden text-right lg:block">
@@ -84,7 +86,8 @@ export default function Footer({ onBack, onContinue }: FooterProps) {
             transition-all
             duration-300
             hover:shadow-[0_0_35px_rgba(76,215,246,.45)]
-          ">
+          "
+        >
           {/* Shine */}
 
           <span

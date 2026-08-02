@@ -61,7 +61,7 @@ export interface EmbeddingProvider {
 
 export type VectorStoreName = "prisma" | "pinecone" | "qdrant";
 
-export interface VectorSearchFilter extends ContentMetadata {}
+export type VectorSearchFilter = ContentMetadata;
 
 export interface VectorSearchResult {
   chunkId: string;

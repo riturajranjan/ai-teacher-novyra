@@ -1,6 +1,7 @@
 "use client";
 
 import type { LessonDetail } from "@/lib/dal";
+import BlockContentRenderer, { parseLessonContentBlocks } from "./BlockContentRenderer";
 
 interface LessonContentCardProps {
   lesson: LessonDetail;
@@ -15,6 +16,8 @@ const LESSON_TYPE_LABEL: Record<LessonDetail["lessonType"], string> = {
 
 /** Lesson content only — no Notes/AI Teacher/Quiz/Flashcards sections here. Those are separate, later phases. */
 export default function LessonContentCard({ lesson, chapterProgress }: LessonContentCardProps) {
+  const contentBlocks = parseLessonContentBlocks(lesson.contentBlocks);
+
   return (
     <div className="glass-panel inner-glow rounded-2xl border border-white/5 p-8 space-y-6">
       <div>
@@ -40,7 +43,9 @@ export default function LessonContentCard({ lesson, chapterProgress }: LessonCon
         <p className="text-on-surface-variant font-body-md leading-relaxed">{lesson.summary}</p>
       </div>
 
-      {lesson.content ? (
+      {contentBlocks ? (
+        <BlockContentRenderer blocks={contentBlocks} />
+      ) : lesson.content ? (
         <p className="text-on-surface font-body-md leading-relaxed whitespace-pre-line">{lesson.content}</p>
       ) : (
         <div className="p-6 rounded-xl bg-surface-container-highest text-on-surface-variant text-center">
