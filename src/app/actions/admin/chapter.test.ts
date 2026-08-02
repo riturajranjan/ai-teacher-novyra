@@ -9,10 +9,18 @@ vi.mock("next/cache", () => ({ revalidatePath }));
 const createChapter = vi.fn();
 const updateChapter = vi.fn();
 const deleteChapter = vi.fn();
+const restoreChapter = vi.fn();
 const setChapterStatus = vi.fn();
-vi.mock("@/lib/admin/chapterDal", () => ({ createChapter, updateChapter, deleteChapter, setChapterStatus }));
+vi.mock("@/lib/admin/chapterDal", () => ({
+  createChapter,
+  updateChapter,
+  deleteChapter,
+  restoreChapter,
+  setChapterStatus,
+}));
 
-const { createChapterAction, setChapterStatusAction, deleteChapterAction } = await import("./chapter");
+const { createChapterAction, setChapterStatusAction, deleteChapterAction, restoreChapterAction } =
+  await import("./chapter");
 
 const admin = { id: "admin-1", role: "CONTENT_ADMIN" };
 
@@ -66,11 +74,41 @@ describe("setChapterStatusAction", () => {
 });
 
 describe("deleteChapterAction", () => {
-  it("blocks deletion while lessons still exist", async () => {
-    deleteChapter.mockResolvedValue({ ok: false, reason: "Delete this chapter's 3 lesson(s) first." });
+  it("soft-deletes via the DAL, passing the acting admin", async () => {
+    deleteChapter.mockResolvedValue({ id: "ch1", deletedAt: new Date() });
 
     const result = await deleteChapterAction("ch1");
 
-    expect(result).toEqual({ error: "Delete this chapter's 3 lesson(s) first." });
+    expect(result).toEqual({ success: true });
+    expect(deleteChapter).toHaveBeenCalledWith("ch1", "admin-1");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/chapters");
+  });
+
+  it("returns an error when the chapter doesn't exist", async () => {
+    deleteChapter.mockResolvedValue(null);
+
+    const result = await deleteChapterAction("missing");
+
+    expect(result).toEqual({ error: "Chapter not found." });
+  });
+});
+
+describe("restoreChapterAction", () => {
+  it("restores via the DAL, passing the acting admin", async () => {
+    restoreChapter.mockResolvedValue({ id: "ch1", deletedAt: null });
+
+    const result = await restoreChapterAction("ch1");
+
+    expect(result).toEqual({ success: true });
+    expect(restoreChapter).toHaveBeenCalledWith("ch1", "admin-1");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/chapters");
+  });
+
+  it("returns an error when the chapter doesn't exist", async () => {
+    restoreChapter.mockResolvedValue(null);
+
+    const result = await restoreChapterAction("missing");
+
+    expect(result).toEqual({ error: "Chapter not found." });
   });
 });

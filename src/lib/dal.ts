@@ -148,7 +148,7 @@ export const getSubjectWithChapters = cache(async (subjectId: number) => {
   // boardId: null chapters are visible to every board; a set boardId is only
   // visible to that board's users.
   const chapters = await prisma.chapter.findMany({
-    where: { subjectId, OR: [{ boardId: null }, { boardId }] },
+    where: { subjectId, deletedAt: null, OR: [{ boardId: null }, { boardId }] },
     orderBy: { order: "asc" },
     include: { lessons: { select: { id: true }, orderBy: { order: "asc" } } },
   });
@@ -164,7 +164,7 @@ export const getChapterWithLessons = cache(async (subjectId: number, chapterId: 
   const boardId = profile?.boardId ?? null;
 
   const chapter = await prisma.chapter.findFirst({
-    where: { id: chapterId, subjectId, OR: [{ boardId: null }, { boardId }] },
+    where: { id: chapterId, subjectId, deletedAt: null, OR: [{ boardId: null }, { boardId }] },
     include: { lessons: { orderBy: { order: "asc" } } },
   });
 
@@ -192,7 +192,7 @@ export const getLessonDetail = cache(async (chapterId: string, lessonId: string)
     where: {
       id: lessonId,
       chapterId,
-      chapter: { subjectId: { in: selectedSubjectIds }, OR: [{ boardId: null }, { boardId }] },
+      chapter: { subjectId: { in: selectedSubjectIds }, deletedAt: null, OR: [{ boardId: null }, { boardId }] },
     },
     include: {
       chapter: { include: { subject: true } },

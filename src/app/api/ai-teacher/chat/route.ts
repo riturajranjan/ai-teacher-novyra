@@ -6,6 +6,7 @@ import { subjectIdParamSchema } from "@/lib/validation/subject";
 import { chapterIdParamSchema, lessonIdParamSchema } from "@/lib/validation/lesson";
 import { getOrCreateChatSession } from "@/lib/ai/chatDal";
 import { sendMessage, regenerateLastResponse } from "@/lib/ai/chatService";
+import { checkAndRecordRateLimit } from "@/lib/ai/rateLimit";
 
 const requestSchema = z.discriminatedUnion("action", [
   z.object({
@@ -34,6 +35,11 @@ const requestSchema = z.discriminatedUnion("action", [
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
+
+  const { allowed } = await checkAndRecordRateLimit();
+  if (!allowed) {
+    return new Response("You've reached the AI Teacher limit for this hour. Try again shortly.", { status: 429 });
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = requestSchema.safeParse(body);

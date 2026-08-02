@@ -16,6 +16,7 @@ export type {
   QuizPerformanceContext,
   ChatRequest,
   ChatResponse,
+  TokenUsage,
 } from "./types";
 
 export { getAIProvider } from "./providers/provider";
@@ -28,3 +29,5 @@ export { buildConversationContext } from "./context/context-builder";
 export { streamChatResponse, getChatResponse } from "./services/chat-service";
 
 export { sendMessage, regenerateLastResponse } from "./chatService";
+
+export { checkAndRecordRateLimit } from "./rateLimit";

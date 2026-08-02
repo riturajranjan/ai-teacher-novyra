@@ -101,3 +101,23 @@ export async function deleteTrailingAssistantMessages(chatSessionId: string) {
     where: { chatSessionId, role: "ASSISTANT", createdAt: { gt: lastUserMessage.createdAt } },
   });
 }
+
+interface AiUsageParams {
+  provider: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** Token accounting for one AI Teacher turn. A no-op for a session the current user doesn't own — never records usage against someone else's account. */
+export async function recordAiUsage(
+  chatSessionId: string,
+  { provider, model, inputTokens, outputTokens }: AiUsageParams,
+) {
+  const owned = await getOwnedChatSession(chatSessionId);
+  if (!owned) return;
+
+  await prisma.aiUsageLog.create({
+    data: { userId: owned.userId, chatSessionId, provider, model, inputTokens, outputTokens },
+  });
+}

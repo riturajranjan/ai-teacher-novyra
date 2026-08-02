@@ -14,8 +14,16 @@ export interface ChatMessage {
   content: string;
 }
 
-/** One unit of a streamed reply. "error" is terminal — callers stop reading after it. */
-export type AIStreamChunk = { type: "text"; text: string } | { type: "done" } | { type: "error"; error: string };
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** One unit of a streamed reply. "error" is terminal — callers stop reading after it. `usage` on "done" is provider-reported and optional — omitted entirely when a provider (mock, stubs) has no real token count to report, never fabricated. */
+export type AIStreamChunk =
+  | { type: "text"; text: string }
+  | { type: "done"; usage?: TokenUsage; provider?: string; model?: string }
+  | { type: "error"; error: string };
 
 export interface StreamChatParams {
   systemPrompt: string;
@@ -25,6 +33,7 @@ export interface StreamChatParams {
 
 export interface AIProvider {
   readonly name: string;
+  readonly model: string;
   streamChat(params: StreamChatParams): AsyncIterable<AIStreamChunk>;
 }
 

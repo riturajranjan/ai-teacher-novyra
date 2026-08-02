@@ -9,6 +9,7 @@ import type { AIProvider, AIStreamChunk, StreamChatParams } from "../types";
  */
 export class GeminiProvider implements AIProvider {
   readonly name = "gemini";
+  readonly model = "not-implemented";
 
   constructor(private readonly apiKey: string) {}
 

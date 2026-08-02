@@ -30,7 +30,7 @@ export async function updateSubject(id: number, input: z.infer<typeof updateSubj
 
 /** Cascade-deletes Chapter/Lesson/Quiz/etc if allowed to proceed unchecked -- blocked while any chapter still exists so that destruction is always explicit, chapter by chapter. */
 export async function deleteSubject(id: number): Promise<DeleteResult> {
-  const chapterCount = await prisma.chapter.count({ where: { subjectId: id } });
+  const chapterCount = await prisma.chapter.count({ where: { subjectId: id, deletedAt: null } });
   if (chapterCount > 0) {
     return { ok: false, reason: `Delete this subject's ${chapterCount} chapter(s) first.` };
   }

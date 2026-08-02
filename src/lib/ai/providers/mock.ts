@@ -8,6 +8,7 @@ import type { AIProvider, AIStreamChunk, StreamChatParams } from "../types";
  */
 export class MockAIProvider implements AIProvider {
   readonly name = "mock";
+  readonly model = "mock";
 
   async *streamChat({ messages, signal }: StreamChatParams): AsyncIterable<AIStreamChunk> {
     const lastUserMessage = [...messages].reverse().find((message) => message.role === "user");

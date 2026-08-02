@@ -2,7 +2,7 @@ import "server-only";
 
 import { buildConversationContext } from "./context/context-builder";
 import { streamChatResponse } from "./services/chat-service";
-import { getChatMessages, persistMessage, deleteTrailingAssistantMessages } from "./chatDal";
+import { getChatMessages, persistMessage, deleteTrailingAssistantMessages, recordAiUsage } from "./chatDal";
 import type { ChatMessage, AIStreamChunk } from "./types";
 
 interface ChatTurnParams {
@@ -32,6 +32,15 @@ async function* streamAndPersist(
     if (chunk.type === "text") accumulated += chunk.text;
     yield chunk;
     if (chunk.type === "error") return;
+
+    if (chunk.type === "done" && chunk.usage && chunk.provider && chunk.model) {
+      await recordAiUsage(chatSessionId, {
+        provider: chunk.provider,
+        model: chunk.model,
+        inputTokens: chunk.usage.inputTokens,
+        outputTokens: chunk.usage.outputTokens,
+      });
+    }
   }
 
   // Persist whatever was generated even if generation was stopped early —
@@ -50,9 +59,7 @@ async function* streamAndPersist(
  * API route nor any component builds a prompt, assembles context, or calls
  * a provider directly.
  */
-export async function* sendMessage(
-  params: ChatTurnParams & { userMessage: string },
-): AsyncIterable<AIStreamChunk> {
+export async function* sendMessage(params: ChatTurnParams & { userMessage: string }): AsyncIterable<AIStreamChunk> {
   const { chatSessionId, chapterId, lessonId, userMessage, signal } = params;
 
   await persistMessage(chatSessionId, "USER", userMessage);

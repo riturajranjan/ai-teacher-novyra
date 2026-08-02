@@ -28,6 +28,9 @@ const prismaMock = {
     findFirst: vi.fn(async (args: Args) => (void args, null as unknown)),
     deleteMany: vi.fn(async (args: Args) => (void args, { count: 0 })),
   },
+  aiUsageLog: {
+    create: vi.fn(async (args: Args) => (void args, { id: "usage-1" })),
+  },
 };
 
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
@@ -39,6 +42,7 @@ const {
   deleteTrailingAssistantMessages,
   getChatSessionsForUser,
   deleteChatSession,
+  recordAiUsage,
 } = await import("./chatDal");
 
 function reset() {
@@ -53,6 +57,7 @@ function reset() {
   prismaMock.chatMessage.create.mockResolvedValue({ id: "msg-1" });
   prismaMock.chatMessage.findFirst.mockResolvedValue(null);
   prismaMock.chatMessage.deleteMany.mockResolvedValue({ count: 0 });
+  prismaMock.aiUsageLog.create.mockResolvedValue({ id: "usage-1" });
 }
 
 beforeEach(() => {
@@ -206,5 +211,25 @@ describe("deleteChatSession", () => {
 
     expect(await deleteChatSession("session-1")).toBe(true);
     expect(prismaMock.chatSession.delete).toHaveBeenCalledWith({ where: { id: "session-1" } });
+  });
+});
+
+describe("recordAiUsage", () => {
+  const usage = { provider: "anthropic", model: "claude-opus-5", inputTokens: 120, outputTokens: 340 };
+
+  it("is a no-op for a session that isn't owned by the current user", async () => {
+    prismaMock.chatSession.findFirst.mockResolvedValue(null);
+    await recordAiUsage("session-x", usage);
+    expect(prismaMock.aiUsageLog.create).not.toHaveBeenCalled();
+  });
+
+  it("writes a usage row scoped to the owning session's userId, not a passed-in id", async () => {
+    prismaMock.chatSession.findFirst.mockResolvedValue({ id: "session-1", userId: "user-a" });
+
+    await recordAiUsage("session-1", usage);
+
+    expect(prismaMock.aiUsageLog.create).toHaveBeenCalledWith({
+      data: { userId: "user-a", chatSessionId: "session-1", ...usage },
+    });
   });
 });

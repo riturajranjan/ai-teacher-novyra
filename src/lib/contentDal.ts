@@ -124,7 +124,7 @@ export const getSubjectContinueLearning = cache(async (subjectId: number): Promi
   const boardId = profile?.boardId ?? null;
 
   const chapters = await prisma.chapter.findMany({
-    where: { subjectId, OR: [{ boardId: null }, { boardId }] },
+    where: { subjectId, deletedAt: null, OR: [{ boardId: null }, { boardId }] },
     orderBy: { order: "asc" },
     select: {
       id: true,
@@ -250,7 +250,7 @@ export const getSubjectMinutesRemaining = cache(async (subjectId: number): Promi
   const boardId = profile?.boardId ?? null;
 
   const chapters = await prisma.chapter.findMany({
-    where: { subjectId, OR: [{ boardId: null }, { boardId }] },
+    where: { subjectId, deletedAt: null, OR: [{ boardId: null }, { boardId }] },
     select: { lessons: { select: { id: true, estimatedMinutes: true } } },
   });
   const lessons = chapters.flatMap((chapter) => chapter.lessons);
@@ -438,7 +438,9 @@ export const getDashboardData = cache(async (): Promise<DashboardData | null> =>
   ]);
 
   const todayStudyMinutes = todaySessionAgg._sum.minutes ?? 0;
-  const todayGoalPercent = dailyGoalMinutes ? Math.min(100, Math.round((todayStudyMinutes / dailyGoalMinutes) * 100)) : 0;
+  const todayGoalPercent = dailyGoalMinutes
+    ? Math.min(100, Math.round((todayStudyMinutes / dailyGoalMinutes) * 100))
+    : 0;
   const streak = computeConsecutiveStreak(taskCompletionDates.map((row) => row.date));
 
   let studyPlan: DashboardStudyPlanTask[] | null = null;

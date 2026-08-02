@@ -12,7 +12,7 @@ async function* defaultStream(_params: StreamChatParams): AsyncGenerator<AIStrea
   yield { type: "done" };
 }
 
-const fakeProvider = { name: "fake", streamChat: vi.fn(defaultStream) };
+const fakeProvider = { name: "fake", model: "fake-model", streamChat: vi.fn(defaultStream) };
 const getAIProvider = vi.fn(() => fakeProvider);
 vi.mock("../providers/provider", () => ({ getAIProvider }));
 
@@ -46,7 +46,27 @@ describe("streamChatResponse", () => {
 
   it("streams every chunk from the provider through to the caller", async () => {
     const chunks = await collect(streamChatResponse({ messages: [], context: fakeContext }));
-    expect(chunks).toEqual([{ type: "text", text: "Hello " }, { type: "text", text: "there!" }, { type: "done" }]);
+    expect(chunks).toEqual([
+      { type: "text", text: "Hello " },
+      { type: "text", text: "there!" },
+      { type: "done", provider: "fake", model: "fake-model" },
+    ]);
+  });
+
+  it("merges provider name/model and any reported token usage onto the terminal done chunk", async () => {
+    fakeProvider.streamChat.mockImplementation(async function* () {
+      yield { type: "text", text: "hi" };
+      yield { type: "done", usage: { inputTokens: 10, outputTokens: 20 } };
+    });
+
+    const chunks = await collect(streamChatResponse({ messages: [], context: fakeContext }));
+
+    expect(chunks.at(-1)).toEqual({
+      type: "done",
+      usage: { inputTokens: 10, outputTokens: 20 },
+      provider: "fake",
+      model: "fake-model",
+    });
   });
 
   it("stops reading and yields an error chunk once the caller's signal is already aborted", async () => {
@@ -62,7 +82,7 @@ describe("streamChatResponse", () => {
     });
 
     const chunks = await collect(streamChatResponse({ messages: [], context: fakeContext, signal: controller.signal }));
-    expect(chunks).toEqual([{ type: "done" }]);
+    expect(chunks).toEqual([{ type: "done", provider: "fake", model: "fake-model" }]);
   });
 
   it("times out and yields a distinct error chunk when the provider stalls mid-stream (provider-independent, no provider code involved)", async () => {

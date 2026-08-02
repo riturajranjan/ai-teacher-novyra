@@ -40,7 +40,8 @@ export function useAITeacherChat({ subjectId, chapterId, lessonId, initialMessag
         });
 
         if (!response.ok || !response.body) {
-          throw new Error("AI Teacher is unavailable right now.");
+          const message = response.ok ? "" : await response.text().catch(() => "");
+          throw new Error(message || "AI Teacher is unavailable right now.");
         }
 
         const reader = response.body.getReader();

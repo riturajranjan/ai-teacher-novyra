@@ -21,9 +21,12 @@ model User {
   updatedAt            DateTime              @updatedAt
   accounts             Account[]
   activities           Activity[]
+  aiRateLimitHits      AiRateLimitHit[]
+  aiUsageLogs          AiUsageLog[]
   chatSessions         ChatSession[]
   lessonCompletions    LessonCompletion[]
   notes                Note[]
+  notifications        Notification[]
   onboardingProfile    OnboardingProfile?
   passwordResetTokens  PasswordResetToken[]
   quizAttempts         QuizAttempt[]
@@ -268,6 +271,35 @@ model Activity {
   @@index([userId, subjectId])
 }
 
+enum NotificationType {
+  LESSON_REMINDER
+  QUIZ_REMINDER
+  DAILY_REMINDER
+  STREAK_REMINDER
+}
+
+/// In-app notification generated from real, already-computed student data
+/// (see src/lib/recommendations.ts) -- never fabricated content. `dedupeKey`
+/// (userId, dedupeKey) is unique so re-running the reminder generator on
+/// every dashboard load never creates duplicate rows for the same day.
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  href      String?
+  dedupeKey String
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@index([userId, isRead])
+}
+
 model Chapter {
   id          String        @id
   subjectId   Int
@@ -278,6 +310,10 @@ model Chapter {
   status      ContentStatus @default(PLACEHOLDER)
   version     Int           @default(1)
   updatedById String?
+  /// Soft delete: non-null means removed from every student- and admin-list-facing
+  /// query but still restorable, and never cascades to its Lessons (see
+  /// src/lib/admin/chapterDal.ts). Null means active.
+  deletedAt   DateTime?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   updatedBy   User?         @relation("ChapterUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
@@ -540,6 +576,36 @@ model ChatMessage {
   chatSession   ChatSession     @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
 
   @@index([chatSessionId, createdAt])
+}
+
+/// One AI Teacher turn's token accounting. `chatSessionId` is a plain scalar,
+/// not a relation -- same reasoning as Document's board/class/subject
+/// scalars -- so deleting a ChatSession never cascade-deletes usage history
+/// that Phase 6 analytics needs to stay intact.
+model AiUsageLog {
+  id            String   @id @default(cuid())
+  userId        String
+  chatSessionId String
+  provider      String
+  model         String
+  inputTokens   Int
+  outputTokens  Int
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([chatSessionId])
+}
+
+/// One row per allowed AI Teacher request, used as a sliding-window counter
+/// for the per-user rate limit -- see src/lib/ai/rateLimit.ts.
+model AiRateLimitHit {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 enum DocumentSourceType {

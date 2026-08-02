@@ -9,6 +9,7 @@ import type { AIProvider, AIStreamChunk, StreamChatParams } from "../types";
  */
 export class OpenAIProvider implements AIProvider {
   readonly name = "openai";
+  readonly model = "not-implemented";
 
   constructor(private readonly apiKey: string) {}
 

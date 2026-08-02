@@ -38,7 +38,7 @@ export async function searchContent(query: string): Promise<SearchResultItem[]> 
       take: 20,
     }),
     prisma.chapter.findMany({
-      where: { OR: [{ title: { search: tsQuery } }, { description: { search: tsQuery } }] },
+      where: { deletedAt: null, OR: [{ title: { search: tsQuery } }, { description: { search: tsQuery } }] },
       select: { id: true, title: true },
       take: 20,
     }),

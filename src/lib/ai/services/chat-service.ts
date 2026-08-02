@@ -28,11 +28,11 @@ export async function* streamChatResponse(request: ChatRequest): AsyncIterable<A
   const systemPrompt = buildFullSystemPrompt(request.context);
 
   const timeoutController = new AbortController();
-  const signal = request.signal ? AbortSignal.any([request.signal, timeoutController.signal]) : timeoutController.signal;
+  const signal = request.signal
+    ? AbortSignal.any([request.signal, timeoutController.signal])
+    : timeoutController.signal;
 
-  const iterator = provider
-    .streamChat({ systemPrompt, messages: request.messages, signal })
-    [Symbol.asyncIterator]();
+  const iterator = provider.streamChat({ systemPrompt, messages: request.messages, signal })[Symbol.asyncIterator]();
 
   while (true) {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,8 +54,14 @@ export async function* streamChatResponse(request: ChatRequest): AsyncIterable<A
     }
 
     if (result.done) return;
+
+    if (result.value.type === "done") {
+      yield { ...result.value, provider: provider.name, model: provider.model };
+      return;
+    }
+
     yield result.value;
-    if (result.value.type === "error" || result.value.type === "done") return;
+    if (result.value.type === "error") return;
   }
 }
 

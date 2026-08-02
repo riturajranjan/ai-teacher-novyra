@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/rbac";
 import { createChapterSchema, updateChapterSchema } from "@/lib/validation/admin/chapter";
 import { publishStatusSchema } from "@/lib/validation/admin/common";
-import { createChapter, updateChapter, deleteChapter, setChapterStatus } from "@/lib/admin/chapterDal";
+import { createChapter, updateChapter, deleteChapter, restoreChapter, setChapterStatus } from "@/lib/admin/chapterDal";
 import type { AdminActionState } from "./board";
 
 function revalidateChapterPaths(id: string) {
@@ -58,10 +58,20 @@ export async function setChapterStatusAction(id: string, input: unknown): Promis
 }
 
 export async function deleteChapterAction(id: string): Promise<AdminActionState> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
-  const result = await deleteChapter(id);
-  if (!result.ok) return { error: result.reason };
+  const result = await deleteChapter(id, admin.id);
+  if (!result) return { error: "Chapter not found." };
+
+  revalidatePath("/admin/chapters");
+  return { success: true };
+}
+
+export async function restoreChapterAction(id: string): Promise<AdminActionState> {
+  const admin = await requireAdmin();
+
+  const result = await restoreChapter(id, admin.id);
+  if (!result) return { error: "Chapter not found." };
 
   revalidatePath("/admin/chapters");
   return { success: true };

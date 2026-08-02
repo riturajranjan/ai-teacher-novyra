@@ -35,7 +35,7 @@ export async function deleteBoard(id: string): Promise<DeleteResult> {
   const [classCount, subjectCount, chapterCount] = await Promise.all([
     prisma.boardClass.count({ where: { boardId: id } }),
     prisma.boardClassSubject.count({ where: { boardId: id } }),
-    prisma.chapter.count({ where: { boardId: id } }),
+    prisma.chapter.count({ where: { boardId: id, deletedAt: null } }),
   ]);
   if (classCount > 0 || subjectCount > 0 || chapterCount > 0) {
     return { ok: false, reason: "Remove this board's class/subject links and board-scoped chapters first." };
