@@ -1,60 +1,43 @@
+import Link from "next/link";
 import React from "react";
 
-const RevisionPlus = () => {
+import type { NoteSummary } from "@/app/actions/note";
+import { formatRelativeTime } from "@/lib/activityDisplay";
+
+function lessonHref(note: NoteSummary): string {
+  return `/subject/${note.subjectId}/chapter/${note.chapterId}/lesson/${note.lessonId}`;
+}
+
+const RECENT_LIMIT = 5;
+
+/** Real recently-edited notes — replaces the old fake "92% Retention Score" and "Forgotten Topics (AI Prediction)" list, neither of which was backed by any computation. */
+const RevisionPlus = ({ notes }: { notes: NoteSummary[] }) => {
+  const recent = notes.slice(0, RECENT_LIMIT); // already sorted by updatedAt desc
+
   return (
     <div className="glass-card inner-glow p-6 rounded-xl">
-      <h3 className="text-sm font-mono-sm text-on-surface-variant uppercase tracking-widest mb-6">
-        Revision Pulse
-      </h3>
-      <div className="flex items-center gap-4 mb-8">
-        <div className="relative w-20 h-20">
-          <svg className="w-full h-full transform -rotate-90">
-            <circle
-              cx={40}
-              cy={40}
-              fill="transparent"
-              r={36}
-              stroke="rgba(255,255,255,0.05)"
-              strokeWidth={8}
-            />
-            <circle
-              className="text-primary"
-              cx={40}
-              cy={40}
-              fill="transparent"
-              r={36}
-              stroke="currentColor"
-              strokeDasharray={226}
-              strokeDashoffset={18}
-              strokeWidth={8}
-            />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-lg font-bold">92%</span>
-          </div>
-        </div>
-        <div>
-          <p className="text-sm text-on-surface font-semibold">
-            Retention Score
-          </p>
-          <p className="text-xs text-on-surface-variant">
-            Mastery achieved in 3 topics
-          </p>
-        </div>
-      </div>
-      <div className="space-y-3">
-        <p className="text-xs font-mono-sm text-on-surface-variant">
-          Forgotten Topics (AI Prediction):
-        </p>
-        <div className="flex items-center gap-2 text-sm text-error">
-          <span className="material-symbols-outlined text-sm">history</span>
-          <span>Universal Gravitation Constant</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <span className="material-symbols-outlined text-sm">history</span>
-          <span>Friction Coefficients</span>
-        </div>
-      </div>
+      <h3 className="text-sm font-mono-sm text-on-surface-variant uppercase tracking-widest mb-6">Recently Edited</h3>
+      {recent.length === 0 ? (
+        <p className="text-sm text-on-surface-variant">No notes edited yet.</p>
+      ) : (
+        <ul className="space-y-4">
+          {recent.map((note) => (
+            <li key={note.id}>
+              <Link href={lessonHref(note)} className="flex items-center gap-3 group">
+                <span className="material-symbols-outlined text-primary text-[18px] shrink-0">description</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-on-surface truncate group-hover:text-primary transition-colors">
+                    {note.lessonTitle}
+                  </p>
+                  <p className="text-[11px] text-on-surface-variant">
+                    {note.subjectTitle} • {formatRelativeTime(note.updatedAt)}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

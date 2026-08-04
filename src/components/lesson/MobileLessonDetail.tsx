@@ -11,6 +11,7 @@ import LessonBreadcrumb from "./LessonBreadcrumb";
 import LessonContentCard from "./LessonContentCard";
 import LessonQuizList from "./LessonQuizList";
 import AITeacherMobileSheet from "./AITeacherMobileSheet";
+import LessonNotesPanel from "./LessonNotesPanel";
 import LessonNavigationBar from "./LessonNavigationBar";
 
 interface MobileLessonDetailProps {
@@ -40,6 +41,11 @@ export default function MobileLessonDetail({
           <LessonBreadcrumb lesson={lesson} />
           <LessonContentCard lesson={lesson} chapterProgress={chapterProgress} />
           <LessonQuizList quizzes={quizzes} />
+          <LessonNotesPanel
+            lessonId={lesson.id}
+            initialContent={lesson.notes[0]?.content ?? ""}
+            initialUpdatedAt={lesson.notes[0]?.updatedAt ?? null}
+          />
           <LessonNavigationBar lessonId={lesson.id} isCompleted={isCompleted} navigation={navigation} />
         </main>
         <AITeacherMobileSheet

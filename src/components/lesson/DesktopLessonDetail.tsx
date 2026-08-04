@@ -9,6 +9,7 @@ import LessonBreadcrumb from "./LessonBreadcrumb";
 import LessonContentCard from "./LessonContentCard";
 import LessonQuizList from "./LessonQuizList";
 import AITeacherPanel from "./AITeacherPanel";
+import LessonNotesPanel from "./LessonNotesPanel";
 import LessonNavigationBar from "./LessonNavigationBar";
 
 interface DesktopLessonDetailProps {
@@ -36,6 +37,11 @@ export default function DesktopLessonDetail({
         <LessonBreadcrumb lesson={lesson} />
         <LessonContentCard lesson={lesson} chapterProgress={chapterProgress} />
         <LessonQuizList quizzes={quizzes} />
+        <LessonNotesPanel
+          lessonId={lesson.id}
+          initialContent={lesson.notes[0]?.content ?? ""}
+          initialUpdatedAt={lesson.notes[0]?.updatedAt ?? null}
+        />
         <AITeacherPanel
           subjectId={subjectId}
           chapterId={lesson.chapterId}

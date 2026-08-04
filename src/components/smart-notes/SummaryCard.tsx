@@ -1,174 +1,166 @@
+"use client";
+
+import Link from "next/link";
 import React from "react";
 
-const SummaryCard = () => {
-  return (
-    <>
-      <section className="md:hidden mt-stack-sm mb-stack-lg">
-        <div className="flex items-center justify-between mb-stack-sm">
-          <h3 className="font-headline-md text-[18px] text-on-surface">
-            Curated Notes
-          </h3>
-          <span className="font-mono-sm text-mono-sm text-on-surface-variant">
-            View All
-          </span>
-        </div>
-        <div className="space-y-1">
-          {/* Collapsible Card: Quick Notes */}
-          <details className="group bg-surface-container-low border border-white/5 rounded-xl overflow-hidden">
-            <summary className="flex items-center justify-between p-stack-md list-none cursor-pointer group-open:bg-white/5 transition-colors">
-              <div className="flex items-center gap-stack-md">
-                <span className="material-symbols-outlined text-primary">
-                  description
-                </span>
-                <span className="font-label-md text-label-md">
-                  Quick Notes: Dynamics
-                </span>
-              </div>
-              <span className="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">
-                expand_more
-              </span>
-            </summary>
-            <div className="px-stack-md pb-stack-md text-on-surface-variant font-body-md leading-relaxed text-[14px] border-t border-white/5 pt-stack-sm">
-              <p>
-                Newton&apos;s First Law (Inertia): Objects at rest stay at rest.
-                Objects in motion stay in motion unless acted upon by a net
-                force. Inertia is directly proportional to mass.
-              </p>
-              <div className="mt-stack-sm flex gap-2">
-                <span className="px-2 py-1 bg-surface-variant/50 rounded-md text-[10px] font-mono-sm uppercase tracking-wider">
-                  Physics
-                </span>
-                <span className="px-2 py-1 bg-surface-variant/50 rounded-md text-[10px] font-mono-sm uppercase tracking-wider">
-                  Core Concept
-                </span>
-              </div>
-            </div>
-          </details>
-          {/* Collapsible Card: Formula Sheet */}
-          <details className="group bg-surface-container-low border border-white/5 rounded-xl overflow-hidden">
-            <summary className="flex items-center justify-between p-stack-md list-none cursor-pointer group-open:bg-white/5 transition-colors">
-              <div className="flex items-center gap-stack-md">
-                <span className="material-symbols-outlined text-tertiary">
-                  functions
-                </span>
-                <span className="font-label-md text-label-md">
-                  Formula Sheet
-                </span>
-              </div>
-              <span className="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">
-                expand_more
-              </span>
-            </summary>
-            <div className="px-stack-md pb-stack-md text-on-surface-variant font-body-md text-[14px] border-t border-white/5 pt-stack-sm">
-              <ul className="space-y-2">
-                <li className="flex justify-between items-center bg-surface-bright/20 p-2 rounded-lg">
-                  <span className="font-mono-sm italic">F = ma</span>
-                  <span className="text-[12px] opacity-60">
-                    Force = Mass x Accel
-                  </span>
-                </li>
-                <li className="flex justify-between items-center bg-surface-bright/20 p-2 rounded-lg">
-                  <span className="font-mono-sm italic">p = mv</span>
-                  <span className="text-[12px] opacity-60">Momentum</span>
-                </li>
-              </ul>
-            </div>
-          </details>
-        </div>
-      </section>
+import type { NoteSummary } from "@/app/actions/note";
+import { formatRelativeTime } from "@/lib/activityDisplay";
+import type { NotesViewState } from "./Notes";
 
-      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-md">
-        {/* Summary Card */}
-        <div
-          className="glass-card inner-glow p-6 rounded-xl hover:border-primary/50 transition-all group flex flex-col h-full"
-          style={{ transform: "translateY(0px)" }}>
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-              <span className="material-symbols-outlined text-primary">
-                description
-              </span>
-            </div>
-            <span className="text-xs font-mono-sm text-on-surface-variant bg-surface-container-high px-2 py-1 rounded">
-              Summary
-            </span>
-          </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface mb-3">
-            AI Context Summary
-          </h3>
-          <p className="text-on-surface-variant text-sm mb-6 flex-grow">
-            Newton&apos;s laws relate an object&apos;s motion to the forces
-            acting on it, forming the basis for classical mechanics.
-          </p>
-          <div className="flex gap-2 flex-wrap">
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Edit
-            </button>
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Bookmark
-            </button>
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Voice
-            </button>
-          </div>
-        </div>
-        {/* Formula Sheet Card */}
-        <div className="glass-card inner-glow p-6 rounded-xl hover:border-primary/50 transition-all group flex flex-col h-full">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-tertiary/10 rounded-lg flex items-center justify-center">
-              <span className="material-symbols-outlined text-tertiary">
-                functions
-              </span>
-            </div>
-            <span className="text-xs font-mono-sm text-on-surface-variant bg-surface-container-high px-2 py-1 rounded">
-              Reference
-            </span>
-          </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface mb-3">
-            Formula Sheet
-          </h3>
-          <div className="bg-surface-container-lowest border border-white/5 rounded-lg p-4 mb-4 text-center">
-            <span className="font-mono-sm text-xl text-primary">F = m × a</span>
-          </div>
-          <div className="flex gap-2 mt-auto">
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Edit
-            </button>
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Bookmark
-            </button>
-          </div>
-        </div>
-        {/* Concept Breakdown Card */}
-        <div className="glass-card inner-glow p-6 rounded-xl hover:border-primary/50 transition-all group flex flex-col h-full">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 bg-primary-container/20 rounded-lg flex items-center justify-center">
-              <span className="material-symbols-outlined text-primary">
-                psychology
-              </span>
-            </div>
-            <span className="text-xs font-mono-sm text-on-surface-variant bg-surface-container-high px-2 py-1 rounded">
-              Concepts
-            </span>
-          </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface mb-3">
-            Concept Breakdown
-          </h3>
-          <p className="text-on-surface-variant text-sm mb-6">
-            Inertia, Force Vectors, and Universal Gravitation components defined
-            through AI analysis.
-          </p>
-          <div className="flex gap-2 mt-auto">
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Edit
-            </button>
-            <button className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors">
-              Voice
-            </button>
-          </div>
+function lessonHref(note: NoteSummary): string {
+  return `/subject/${note.subjectId}/chapter/${note.chapterId}/lesson/${note.lessonId}`;
+}
+
+function excerpt(content: string, max = 160): string {
+  const trimmed = content.trim();
+  return trimmed.length > max ? `${trimmed.slice(0, max)}…` : trimmed;
+}
+
+interface NoteCardProps {
+  note: NoteSummary;
+  isPending: boolean;
+  onTogglePin: (lessonId: string) => void;
+  onDelete: (lessonId: string) => void;
+}
+
+function NoteCard({ note, isPending, onTogglePin, onDelete }: NoteCardProps) {
+  return (
+    <div className="glass-card inner-glow p-6 rounded-xl hover:border-primary/50 transition-all group flex flex-col h-full">
+      <div className="flex justify-between items-start mb-4">
+        <span className="text-xs font-mono-sm text-on-surface-variant bg-surface-container-high px-2 py-1 rounded uppercase tracking-wider">
+          {note.subjectTitle}
+        </span>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => onTogglePin(note.lessonId)}
+          aria-label={note.isPinned ? "Unpin note" : "Pin note"}
+          title={note.isPinned ? "Unpin note" : "Pin note"}
+          className={`shrink-0 transition-colors disabled:opacity-40 ${
+            note.isPinned ? "text-primary" : "text-on-surface-variant hover:text-primary"
+          }`}
+        >
+          <span
+            className="material-symbols-outlined text-[20px]"
+            style={note.isPinned ? { fontVariationSettings: '"FILL" 1' } : undefined}
+          >
+            push_pin
+          </span>
+        </button>
+      </div>
+      <Link href={lessonHref(note)} className="flex-grow">
+        <h3 className="font-headline-md text-headline-md text-on-surface mb-2 group-hover:text-primary transition-colors">
+          {note.lessonTitle}
+        </h3>
+        <p className="text-on-surface-variant text-sm mb-4 whitespace-pre-line">{excerpt(note.content)}</p>
+      </Link>
+      <div className="flex items-center justify-between mt-auto pt-2">
+        <span className="text-[11px] text-on-surface-variant">Edited {formatRelativeTime(note.updatedAt)}</span>
+        <div className="flex gap-2">
+          <Link
+            href={lessonHref(note)}
+            className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-primary/20 transition-colors"
+          >
+            Edit
+          </Link>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => onDelete(note.lessonId)}
+            className="px-3 py-1 bg-surface-variant/40 rounded-full text-xs hover:bg-red-400/20 hover:text-red-400 transition-colors disabled:opacity-40"
+          >
+            {isPending ? "…" : "Delete"}
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
-};
+}
 
-export default SummaryCard;
+/** The real notes grid — pinned + all notes, or live search results. Replaces the old hardcoded "Newton's Laws" collapsible/card mockups. */
+export default function SummaryCard({ state }: { state: NotesViewState }) {
+  const { notes, filteredNotes, isSearching, searchQuery, pendingNoteId, onTogglePin, onDelete } = state;
+
+  if (notes.length === 0) {
+    return (
+      <div className="glass-card inner-glow rounded-xl p-10 text-center flex flex-col items-center gap-3">
+        <span className="material-symbols-outlined text-primary text-[40px]">note_add</span>
+        <h3 className="font-headline-md text-headline-md text-on-surface">No notes yet</h3>
+        <p className="text-on-surface-variant text-sm max-w-sm">
+          Create your first note from any lesson — open a lesson and start typing in its Notes panel.
+        </p>
+      </div>
+    );
+  }
+
+  if (isSearching) {
+    return (
+      <section className="space-y-stack-md">
+        <h3 className="font-headline-md text-[18px] text-on-surface">
+          {filteredNotes.length} {filteredNotes.length === 1 ? "result" : "results"} for &ldquo;{searchQuery}&rdquo;
+        </h3>
+        {filteredNotes.length === 0 ? (
+          <p className="text-on-surface-variant text-sm">No notes match that search.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-md">
+            {filteredNotes.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                isPending={pendingNoteId === note.lessonId}
+                onTogglePin={onTogglePin}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  const pinned = notes.filter((note) => note.isPinned);
+  const rest = notes.filter((note) => !note.isPinned);
+
+  return (
+    <div className="space-y-stack-lg">
+      {pinned.length > 0 && (
+        <section className="space-y-stack-md">
+          <h3 className="font-headline-md text-[18px] text-on-surface flex items-center gap-2">
+            <span
+              className="material-symbols-outlined text-primary text-[18px]"
+              style={{ fontVariationSettings: '"FILL" 1' }}
+            >
+              push_pin
+            </span>
+            Pinned
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-md">
+            {pinned.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                isPending={pendingNoteId === note.lessonId}
+                onTogglePin={onTogglePin}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="space-y-stack-md">
+        <h3 className="font-headline-md text-[18px] text-on-surface">All Notes</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-md">
+          {rest.map((note) => (
+            <NoteCard
+              key={note.id}
+              note={note}
+              isPending={pendingNoteId === note.lessonId}
+              onTogglePin={onTogglePin}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
