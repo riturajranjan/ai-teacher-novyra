@@ -30,6 +30,7 @@ const baseContext: ConversationContext = {
   },
   learningStyles: [],
   goals: { dailyGoal: null, targetScore: null },
+  studyProgress: { subjectProgressPercent: 0, completedLessonCount: 0, lessonCount: 0, studyMinutes: 0 },
 };
 
 describe("buildSystemPrompt", () => {
@@ -88,6 +89,18 @@ describe("buildStudentContextSection", () => {
     expect(section).toContain("Preferred learning style: Visual");
     expect(section).toContain("Daily study goal: Steady (60 mins / day)");
     expect(section).toContain("Target score: 90+ (90-100)");
+  });
+
+  it("says no lessons started yet when the subject has no lessons completed", () => {
+    expect(buildStudentContextSection(baseContext)).toContain("hasn't started any lessons in this subject yet");
+  });
+
+  it("reports real subject progress and study minutes when lessons exist", () => {
+    const section = buildStudentContextSection({
+      ...baseContext,
+      studyProgress: { subjectProgressPercent: 40, completedLessonCount: 2, lessonCount: 5, studyMinutes: 95 },
+    });
+    expect(section).toContain("Subject progress: 2/5 lessons complete (40%), 95 minutes studied total.");
   });
 });
 

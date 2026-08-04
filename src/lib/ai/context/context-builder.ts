@@ -2,8 +2,9 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, getLessonDetail, getOnboardingProfile } from "@/lib/dal";
+import { getSubjectProgress, getSubjectDetailStats } from "@/lib/contentDal";
 import { computeTopicPerformance } from "@/lib/quizScoring";
-import type { ConversationContext, QuizPerformanceContext } from "../types";
+import type { ConversationContext, QuizPerformanceContext, StudyProgressContext } from "../types";
 
 /** Real quiz history for this user on this lesson's quizzes only — never fabricated, honestly empty when nothing's been attempted. */
 async function getQuizPerformanceContext(userId: string, lessonId: string): Promise<QuizPerformanceContext> {
@@ -31,6 +32,18 @@ async function getQuizPerformanceContext(userId: string, lessonId: string): Prom
   };
 }
 
+/** Real subject-wide progress — the exact numbers the Dashboard/Subject page already show, reused rather than recomputed. Honestly zeroed out (never fabricated) if the subject somehow has no progress row yet. */
+async function getStudyProgressContext(subjectId: number): Promise<StudyProgressContext> {
+  const [progress, stats] = await Promise.all([getSubjectProgress(subjectId), getSubjectDetailStats(subjectId)]);
+
+  return {
+    subjectProgressPercent: progress?.progressPercent ?? 0,
+    completedLessonCount: progress?.completedLessonCount ?? 0,
+    lessonCount: progress?.lessonCount ?? 0,
+    studyMinutes: stats?.studyMinutes ?? 0,
+  };
+}
+
 /**
  * This is the ContextBuilder: assembles the Board/Class/Subject/Chapter/
  * Lesson/quiz-performance context an AI Teacher needs to answer in-context.
@@ -50,7 +63,10 @@ export async function buildConversationContext(
   const lesson = await getLessonDetail(chapterId, lessonId);
   if (!lesson) return null;
 
-  const quizPerformance = await getQuizPerformanceContext(user.id, lessonId);
+  const [quizPerformance, studyProgress] = await Promise.all([
+    getQuizPerformanceContext(user.id, lessonId),
+    getStudyProgressContext(lesson.chapter.subject.id),
+  ]);
 
   return {
     board: { id: profile.board.id, title: profile.board.title },
@@ -81,5 +97,6 @@ export async function buildConversationContext(
         ? { id: profile.targetScore.id, title: profile.targetScore.title, score: profile.targetScore.score }
         : null,
     },
+    studyProgress,
   };
 }

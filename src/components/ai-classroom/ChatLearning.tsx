@@ -1,6 +1,7 @@
 "use client";
 
-import { RotateCcw, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { RotateCcw, ArrowRight, Copy, Check } from "lucide-react";
 
 import type { ChatMessageView } from "@/hooks/useAITeacherChat";
 import type { ClassroomSuggestion } from "./ClassroomPage";
@@ -34,8 +35,16 @@ export default function ChatLearning({
   suggestions,
   onSelectSuggestion,
 }: ChatLearningProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const lastMessage = messages[messages.length - 1];
   const canRegenerate = !isStreaming && lastMessage?.role === "assistant" && lastMessage.content.length > 0;
+
+  const handleCopy = (message: ChatMessageView) => {
+    void navigator.clipboard.writeText(message.content).then(() => {
+      setCopiedId(message.id);
+      setTimeout(() => setCopiedId((current) => (current === message.id ? null : current)), 1500);
+    });
+  };
 
   return (
     <div className="flex-1 overflow-y-auto px-margin-desktop space-y-8 pb-40 scroll-smooth">
@@ -57,8 +66,9 @@ export default function ChatLearning({
                     <button
                       key={`${suggestion.subjectId}-${suggestion.lessonId}`}
                       type="button"
+                      disabled={isStreaming}
                       onClick={() => onSelectSuggestion(suggestion)}
-                      className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-left group"
+                      className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-left group disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div className="min-w-0">
                         <p className="text-[10px] uppercase font-bold tracking-widest text-primary">
@@ -102,7 +112,28 @@ export default function ChatLearning({
                 <div className="novyra-orb flex-shrink-0 mt-2" />
                 <div className="glass-card rounded-[24px] shadow-2xl bg-surface-container-low/40 p-8 flex-1 min-w-0">
                   {message.content ? (
-                    <p className="text-lg text-on-surface/90 leading-relaxed whitespace-pre-line">{message.content}</p>
+                    <>
+                      <p className="text-lg text-on-surface/90 leading-relaxed whitespace-pre-line">
+                        {message.content}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(message)}
+                        className="mt-4 flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary transition-colors"
+                      >
+                        {copiedId === message.id ? (
+                          <>
+                            <Check size={12} className="text-emerald-400" />
+                            <span className="text-emerald-400">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </>
                   ) : isStreaming && message.id === lastMessage?.id ? (
                     <div className="flex items-center gap-4 py-2 opacity-60">
                       <div className="thinking-indicator text-primary">

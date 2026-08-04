@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { X, Plus, Trash2, MessageCircle } from "lucide-react";
+import { X, Plus, Trash2, MessageCircle, Loader2 } from "lucide-react";
 
 import { formatRelativeTime } from "@/lib/activityDisplay";
 import { deleteChatSession } from "@/app/actions/chat";
@@ -12,6 +12,11 @@ interface ConversationSidebarProps {
   onClose: () => void;
   history: ClassroomHistoryItem[];
   activeChatSessionId: string | null;
+  /** True while a session is being created/switched elsewhere on the page — disables New Chat/row clicks here so a fast double-click can't fire two createChatSession calls. */
+  isBusy: boolean;
+  /** True while the parent is re-fetching a fresh history list (triggered by the same click that opened this sidebar). */
+  isLoading: boolean;
+  loadError: string | null;
   onSelect: (item: ClassroomHistoryItem) => void;
   onDelete: (chatSessionId: string) => void;
   onNewChat: () => void;
@@ -19,16 +24,23 @@ interface ConversationSidebarProps {
 
 /**
  * Real conversation history — one row per ChatSession (one per lesson the
- * user has ever chatted about), loaded server-side via getChatSessionsForUser
- * and mutated only through the existing app/actions/chat.ts server actions.
- * No new DAL, no new backend: this is a UI surface over data that already
- * existed but had nowhere to render.
+ * user has ever chatted about). The list the page loads with comes from the
+ * server component (cheap, needed for the header badge before the sidebar
+ * is ever opened); the click that opens this sidebar (see ClassroomPage's
+ * handleOpenHistory) lazily re-fetches via the same getChatSessions server
+ * action for a fresh read, rather than trusting client state that may have
+ * drifted — `isLoading`/`loadError` just reflect that in-flight request.
+ * Mutated only through the existing app/actions/chat.ts server actions — no
+ * new DAL, no new backend.
  */
 export default function ConversationSidebar({
   open,
   onClose,
   history,
   activeChatSessionId,
+  isBusy,
+  isLoading,
+  loadError,
   onSelect,
   onDelete,
   onNewChat,
@@ -59,7 +71,10 @@ export default function ConversationSidebar({
 
       <aside className="relative ml-auto h-full w-full max-w-sm bg-surface-container border-l border-white/10 flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
         <div className="flex items-center justify-between p-5 border-b border-white/5 shrink-0">
-          <h3 className="text-label-md font-bold text-on-surface">Conversations</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-label-md font-bold text-on-surface">Conversations</h3>
+            {isLoading && <Loader2 size={14} className="animate-spin text-on-surface-variant" />}
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -73,27 +88,30 @@ export default function ConversationSidebar({
         <div className="p-4 shrink-0">
           <button
             type="button"
+            disabled={isBusy}
             onClick={() => {
               onNewChat();
               onClose();
             }}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-on-primary font-bold text-label-md hover:brightness-110 transition-all"
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-on-primary font-bold text-label-md hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={18} />
             New Chat
           </button>
         </div>
 
-        {deleteError && (
+        {(deleteError || loadError) && (
           <p className="mx-4 mb-2 text-red-400 text-xs" role="alert">
-            {deleteError}
+            {deleteError ?? loadError}
           </p>
         )}
 
         <div className="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
           {history.length === 0 ? (
             <p className="text-on-surface-variant text-body-md text-center py-10 px-4">
-              No conversations yet — start chatting from any lesson to see it here.
+              {isLoading
+                ? "Loading your conversations…"
+                : "No conversations yet — start chatting from any lesson to see it here."}
             </p>
           ) : (
             history.map((item) => {
@@ -103,10 +121,11 @@ export default function ConversationSidebar({
               return (
                 <div
                   key={item.chatSessionId}
-                  className={`group flex items-start gap-3 rounded-2xl p-3 cursor-pointer transition-colors ${
-                    isActive ? "bg-primary/10 border border-primary/30" : "hover:bg-white/5 border border-transparent"
-                  }`}
+                  className={`group flex items-start gap-3 rounded-2xl p-3 transition-colors ${
+                    isBusy ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                  } ${isActive ? "bg-primary/10 border border-primary/30" : "hover:bg-white/5 border border-transparent"}`}
                   onClick={() => {
+                    if (isBusy) return;
                     onSelect(item);
                     onClose();
                   }}
@@ -125,13 +144,13 @@ export default function ConversationSidebar({
                   </div>
                   <button
                     type="button"
-                    disabled={isDeleting}
+                    disabled={isDeleting || isBusy}
                     onClick={(event) => {
                       event.stopPropagation();
                       handleDelete(item.chatSessionId);
                     }}
                     aria-label={`Delete conversation about ${item.lessonTitle}`}
-                    className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-400/10 transition-all disabled:opacity-50"
+                    className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-red-400 hover:bg-red-400/10 transition-all disabled:opacity-50"
                   >
                     <Trash2 size={14} />
                   </button>

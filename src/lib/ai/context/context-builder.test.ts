@@ -10,6 +10,17 @@ const getOnboardingProfile = vi.fn(async () => null as unknown);
 
 vi.mock("@/lib/dal", () => ({ getCurrentUser, getLessonDetail, getOnboardingProfile }));
 
+const getSubjectProgress = vi.fn(async (subjectId: number) => {
+  void subjectId;
+  return null as unknown;
+});
+const getSubjectDetailStats = vi.fn(async (subjectId: number) => {
+  void subjectId;
+  return null as unknown;
+});
+
+vi.mock("@/lib/contentDal", () => ({ getSubjectProgress, getSubjectDetailStats }));
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Args = any;
 
@@ -49,6 +60,13 @@ beforeEach(() => {
   getLessonDetail.mockResolvedValue(validLesson);
   prismaMock.questionResponse.findMany.mockResolvedValue([]);
   prismaMock.quizAttempt.aggregate.mockResolvedValue({ _count: { id: 0 }, _avg: { score: null } });
+  getSubjectProgress.mockResolvedValue({
+    progressPercent: 40,
+    completedLessonCount: 2,
+    lessonCount: 5,
+    chapterCount: 2,
+  });
+  getSubjectDetailStats.mockResolvedValue({ quizAverageScore: null, studyMinutes: 95, todaysTasks: [] });
 });
 
 describe("buildConversationContext", () => {
@@ -86,6 +104,30 @@ describe("buildConversationContext", () => {
     const context = await buildConversationContext("ch1", "l1");
     expect(context?.learningStyles).toEqual([]);
     expect(context?.goals).toEqual({ dailyGoal: null, targetScore: null });
+  });
+
+  it("carries real subject progress and study minutes through from the existing Dashboard/Subject-page DAL", async () => {
+    const context = await buildConversationContext("ch1", "l1");
+    expect(context?.studyProgress).toEqual({
+      subjectProgressPercent: 40,
+      completedLessonCount: 2,
+      lessonCount: 5,
+      studyMinutes: 95,
+    });
+    expect(getSubjectProgress).toHaveBeenCalledWith(1); // validLesson.chapter.subject.id
+    expect(getSubjectDetailStats).toHaveBeenCalledWith(1);
+  });
+
+  it("reports zero study progress honestly rather than fabricating it when the subject has no progress row yet", async () => {
+    getSubjectProgress.mockResolvedValue(null);
+    getSubjectDetailStats.mockResolvedValue(null);
+    const context = await buildConversationContext("ch1", "l1");
+    expect(context?.studyProgress).toEqual({
+      subjectProgressPercent: 0,
+      completedLessonCount: 0,
+      lessonCount: 0,
+      studyMinutes: 0,
+    });
   });
 
   it("computes a real average score and weak/strong topics from the user's quiz history", async () => {

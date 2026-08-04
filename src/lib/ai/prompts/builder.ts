@@ -12,7 +12,7 @@ export { buildSystemPrompt };
  */
 
 export function buildStudentContextSection(context: ConversationContext): string {
-  const { quizPerformance, learningStyles, goals } = context;
+  const { quizPerformance, learningStyles, goals, studyProgress } = context;
   const lines = [
     `Board: ${context.board.title}`,
     `Class: ${context.schoolClass.title}`,
@@ -27,6 +27,12 @@ export function buildStudentContextSection(context: ConversationContext): string
 
   if (goals.dailyGoal) lines.push(`Daily study goal: ${goals.dailyGoal.title} (${goals.dailyGoal.duration}).`);
   if (goals.targetScore) lines.push(`Target score: ${goals.targetScore.title} (${goals.targetScore.score}).`);
+
+  lines.push(
+    studyProgress.lessonCount > 0
+      ? `Subject progress: ${studyProgress.completedLessonCount}/${studyProgress.lessonCount} lessons complete (${studyProgress.subjectProgressPercent}%), ${studyProgress.studyMinutes} minutes studied total.`
+      : "The student hasn't started any lessons in this subject yet.",
+  );
 
   lines.push(
     quizPerformance.attemptCount > 0

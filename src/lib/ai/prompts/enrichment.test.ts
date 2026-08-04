@@ -21,6 +21,7 @@ const baseContext: ConversationContext = {
   quizPerformance: { attemptCount: 0, averageScore: null, weakTopics: [], strongTopics: [] },
   learningStyles: [],
   goals: { dailyGoal: null, targetScore: null },
+  studyProgress: { subjectProgressPercent: 0, completedLessonCount: 0, lessonCount: 0, studyMinutes: 0 },
 };
 
 const chunk: RetrievedChunk = {

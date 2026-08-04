@@ -52,6 +52,14 @@ export interface GoalsContext {
   targetScore: { id: number; title: string; score: string } | null;
 }
 
+/** Real progress in this lesson's subject — reuses the same computeSubjectProgress/getSubjectDetailStats numbers shown on the Dashboard and Subject page, never a separate recomputation. */
+export interface StudyProgressContext {
+  subjectProgressPercent: number;
+  completedLessonCount: number;
+  lessonCount: number;
+  studyMinutes: number;
+}
+
 /**
  * The ContextBuilder's output: everything the PromptBuilder needs to write a
  * grounded system prompt, and nothing an LLM should ever be allowed to
@@ -75,6 +83,7 @@ export interface ConversationContext {
   /** The student's selected learning styles from onboarding (e.g. visual, reading) — real UserLearningStyle rows, empty array if none selected. */
   learningStyles: { id: string; title: string }[];
   goals: GoalsContext;
+  studyProgress: StudyProgressContext;
 }
 
 /** Input to the generic ChatService: provider-agnostic, UI-agnostic. */

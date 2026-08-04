@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useAITeacherChat, type ChatMessageView } from "@/hooks/useAITeacherChat";
-import { createChatSession, getChatHistory } from "@/app/actions/chat";
+import { createChatSession, getChatHistory, getChatSessions } from "@/app/actions/chat";
 
 import DesktopClassroom from "./DesktopClassroom";
 import MobileClassroom from "./MobileClassroom";
@@ -69,6 +69,19 @@ function toMessageView(message: { id: string; role: "USER" | "ASSISTANT"; conten
   return { id: message.id, role: message.role === "USER" ? "user" : "assistant", content: message.content };
 }
 
+function toHistoryItem(session: Awaited<ReturnType<typeof getChatSessions>>[number]): ClassroomHistoryItem {
+  return {
+    chatSessionId: session.id,
+    updatedAt: session.updatedAt.toISOString(),
+    subjectId: session.lesson.chapter.subject.id,
+    subjectTitle: session.lesson.chapter.subject.title,
+    chapterId: session.lesson.chapter.id,
+    chapterTitle: session.lesson.chapter.title,
+    lessonId: session.lesson.id,
+    lessonTitle: session.lesson.title,
+  };
+}
+
 /**
  * Owns session state for the standalone AI Classroom: which lesson's
  * conversation is active, the real history list, and the sidebar toggle.
@@ -82,8 +95,26 @@ export default function ClassroomPage({ initialContext, initialHistory, suggesti
   const [context, setContext] = useState<ActiveClassroomContext | null>(initialContext);
   const [history, setHistory] = useState<ClassroomHistoryItem[]>(initialHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [historyLoadError, setHistoryLoadError] = useState<string | null>(null);
   const [switchError, setSwitchError] = useState<string | null>(null);
   const [isSwitching, startTransition] = useTransition();
+
+  /**
+   * Real click-triggered refresh, not an effect reacting to `open` — a
+   * user-event handler is the correct place for this setState, and it
+   * lazily re-fetches (rather than trusting client state that may have
+   * drifted) only when the sidebar is actually opened.
+   */
+  const handleOpenHistory = () => {
+    setHistoryOpen(true);
+    setIsLoadingHistory(true);
+    setHistoryLoadError(null);
+    getChatSessions()
+      .then((sessions) => setHistory(sessions.map(toHistoryItem)))
+      .catch(() => setHistoryLoadError("Couldn't refresh your conversations."))
+      .finally(() => setIsLoadingHistory(false));
+  };
 
   const activateSession = (target: ClassroomSuggestion) => {
     setSwitchError(null);
@@ -126,6 +157,9 @@ export default function ClassroomPage({ initialContext, initialHistory, suggesti
         onClose={() => setHistoryOpen(false)}
         history={history}
         activeChatSessionId={context?.chatSessionId ?? null}
+        isBusy={isSwitching}
+        isLoading={isLoadingHistory}
+        loadError={historyLoadError}
         onSelect={activateSession}
         onDelete={handleDeleteSession}
         onNewChat={handleNewChat}
@@ -145,7 +179,7 @@ export default function ClassroomPage({ initialContext, initialHistory, suggesti
         isSwitching={isSwitching}
         switchError={switchError}
         onSelectSuggestion={activateSession}
-        onOpenHistory={() => setHistoryOpen(true)}
+        onOpenHistory={handleOpenHistory}
         onNewChat={handleNewChat}
         historyCount={history.length}
       />
