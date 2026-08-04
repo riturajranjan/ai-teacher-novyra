@@ -77,7 +77,7 @@ export default function InstallPrompt() {
   if (!isIOS && !deferredPrompt) return null;
 
   return (
-    <div className="fixed top-4 inset-x-4 z-40 mx-auto max-w-md glass-panel premium-border rounded-2xl p-4 flex items-start gap-3">
+    <div className="fixed top-4 inset-x-4 z-[1000] mx-auto max-w-md glass-panel premium-border rounded-2xl p-4 flex items-start gap-3">
       <span className="material-symbols-outlined text-primary text-[24px] shrink-0">install_mobile</span>
       <div className="flex-1 min-w-0">
         <p className="text-label-md font-bold">Install Novyra Academy</p>

@@ -46,6 +46,12 @@ export interface QuizPerformanceContext {
   strongTopics: TopicPerformance[];
 }
 
+/** The student's own onboarding-selected learning goal — real DailyGoal/TargetScore rows, never inferred. */
+export interface GoalsContext {
+  dailyGoal: { id: string; title: string; duration: string } | null;
+  targetScore: { id: number; title: string; score: string } | null;
+}
+
 /**
  * The ContextBuilder's output: everything the PromptBuilder needs to write a
  * grounded system prompt, and nothing an LLM should ever be allowed to
@@ -66,6 +72,9 @@ export interface ConversationContext {
     aiTeacherIntro: string | null;
   };
   quizPerformance: QuizPerformanceContext;
+  /** The student's selected learning styles from onboarding (e.g. visual, reading) — real UserLearningStyle rows, empty array if none selected. */
+  learningStyles: { id: string; title: string }[];
+  goals: GoalsContext;
 }
 
 /** Input to the generic ChatService: provider-agnostic, UI-agnostic. */

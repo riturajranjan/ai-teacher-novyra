@@ -19,6 +19,8 @@ const baseContext: ConversationContext = {
     aiTeacherIntro: null,
   },
   quizPerformance: { attemptCount: 0, averageScore: null, weakTopics: [], strongTopics: [] },
+  learningStyles: [],
+  goals: { dailyGoal: null, targetScore: null },
 };
 
 const chunk: RetrievedChunk = {

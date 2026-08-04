@@ -11,3 +11,4 @@ export { default as InsightsSidebar } from "./InsightsSidebar";
 export { default as FloatingChatInput } from "./FloatingChatInput";
 export { default as BottomActions } from "./BottomActions";
 export { default as VoiceOverlay } from "./VoiceOverlay";
+export { default as ConversationSidebar } from "./ConversationSidebar";

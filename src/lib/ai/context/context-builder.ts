@@ -37,7 +37,10 @@ async function getQuizPerformanceContext(userId: string, lessonId: string): Prom
  * Plumbing only — it does not call any LLM provider; PromptBuilder turns
  * this into prompt text, and ChatService is the only caller of both.
  */
-export async function buildConversationContext(chapterId: string, lessonId: string): Promise<ConversationContext | null> {
+export async function buildConversationContext(
+  chapterId: string,
+  lessonId: string,
+): Promise<ConversationContext | null> {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -64,5 +67,19 @@ export async function buildConversationContext(chapterId: string, lessonId: stri
       aiTeacherIntro: lesson.aiTeacherIntro,
     },
     quizPerformance,
+    // Already loaded on `profile` above (getOnboardingProfile includes both
+    // relations) — no extra query.
+    learningStyles: profile.learningStyles.map((row) => ({
+      id: row.learningStyle.id,
+      title: row.learningStyle.title,
+    })),
+    goals: {
+      dailyGoal: profile.dailyGoal
+        ? { id: profile.dailyGoal.id, title: profile.dailyGoal.title, duration: profile.dailyGoal.duration }
+        : null,
+      targetScore: profile.targetScore
+        ? { id: profile.targetScore.id, title: profile.targetScore.title, score: profile.targetScore.score }
+        : null,
+    },
   };
 }

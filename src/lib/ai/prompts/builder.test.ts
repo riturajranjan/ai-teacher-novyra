@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { buildSystemPrompt, buildStudentContextSection, buildLessonContextSection, buildFullSystemPrompt } from "./builder";
+import {
+  buildSystemPrompt,
+  buildStudentContextSection,
+  buildLessonContextSection,
+  buildFullSystemPrompt,
+} from "./builder";
 import type { ConversationContext } from "../types";
 
 const baseContext: ConversationContext = {
@@ -23,6 +28,8 @@ const baseContext: ConversationContext = {
     weakTopics: [],
     strongTopics: [],
   },
+  learningStyles: [],
+  goals: { dailyGoal: null, targetScore: null },
 };
 
 describe("buildSystemPrompt", () => {
@@ -63,6 +70,24 @@ describe("buildStudentContextSection", () => {
     const section = buildStudentContextSection(baseContext);
     expect(section).not.toContain("Weak topics");
     expect(section).not.toContain("Strong topics");
+  });
+
+  it("says no preferred learning style when none is set", () => {
+    expect(buildStudentContextSection(baseContext)).toContain("hasn't set a preferred learning style");
+  });
+
+  it("includes learning style and goals when set on the real profile", () => {
+    const section = buildStudentContextSection({
+      ...baseContext,
+      learningStyles: [{ id: "visual", title: "Visual" }],
+      goals: {
+        dailyGoal: { id: "steady", title: "Steady", duration: "60 mins / day" },
+        targetScore: { id: 1, title: "90+", score: "90-100" },
+      },
+    });
+    expect(section).toContain("Preferred learning style: Visual");
+    expect(section).toContain("Daily study goal: Steady (60 mins / day)");
+    expect(section).toContain("Target score: 90+ (90-100)");
   });
 });
 

@@ -27,6 +27,9 @@ const { buildConversationContext } = await import("./context-builder");
 const validProfile = {
   board: { id: "cbse", title: "CBSE" },
   schoolClass: { id: 10, title: "Class 10" },
+  learningStyles: [{ learningStyle: { id: "visual", title: "Visual" } }],
+  dailyGoal: { id: "steady", title: "Steady", duration: "60 mins / day" },
+  targetScore: { id: 1, title: "90+", score: "90-100" },
 };
 const validLesson = {
   id: "l1",
@@ -67,6 +70,22 @@ describe("buildConversationContext", () => {
   it("reports zero quiz attempts honestly when none exist yet", async () => {
     const context = await buildConversationContext("ch1", "l1");
     expect(context?.quizPerformance).toEqual({ attemptCount: 0, averageScore: null, weakTopics: [], strongTopics: [] });
+  });
+
+  it("carries the real learning styles and goals through from the already-fetched profile", async () => {
+    const context = await buildConversationContext("ch1", "l1");
+    expect(context?.learningStyles).toEqual([{ id: "visual", title: "Visual" }]);
+    expect(context?.goals).toEqual({
+      dailyGoal: { id: "steady", title: "Steady", duration: "60 mins / day" },
+      targetScore: { id: 1, title: "90+", score: "90-100" },
+    });
+  });
+
+  it("reports no learning styles/goals honestly when the profile has none set", async () => {
+    getOnboardingProfile.mockResolvedValue({ ...validProfile, learningStyles: [], dailyGoal: null, targetScore: null });
+    const context = await buildConversationContext("ch1", "l1");
+    expect(context?.learningStyles).toEqual([]);
+    expect(context?.goals).toEqual({ dailyGoal: null, targetScore: null });
   });
 
   it("computes a real average score and weak/strong topics from the user's quiz history", async () => {

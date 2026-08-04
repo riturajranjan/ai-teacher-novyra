@@ -12,8 +12,21 @@ export { buildSystemPrompt };
  */
 
 export function buildStudentContextSection(context: ConversationContext): string {
-  const { quizPerformance } = context;
-  const lines = [`Board: ${context.board.title}`, `Class: ${context.schoolClass.title}`, `Subject: ${context.subject.title}`];
+  const { quizPerformance, learningStyles, goals } = context;
+  const lines = [
+    `Board: ${context.board.title}`,
+    `Class: ${context.schoolClass.title}`,
+    `Subject: ${context.subject.title}`,
+  ];
+
+  lines.push(
+    learningStyles.length > 0
+      ? `Preferred learning style: ${learningStyles.map((style) => style.title).join(", ")}.`
+      : "The student hasn't set a preferred learning style.",
+  );
+
+  if (goals.dailyGoal) lines.push(`Daily study goal: ${goals.dailyGoal.title} (${goals.dailyGoal.duration}).`);
+  if (goals.targetScore) lines.push(`Target score: ${goals.targetScore.title} (${goals.targetScore.score}).`);
 
   lines.push(
     quizPerformance.attemptCount > 0
@@ -22,7 +35,9 @@ export function buildStudentContextSection(context: ConversationContext): string
   );
 
   if (quizPerformance.weakTopics.length > 0) {
-    lines.push(`Weak topics: ${quizPerformance.weakTopics.map((topic) => `${topic.topic} (${topic.percent}%)`).join(", ")}.`);
+    lines.push(
+      `Weak topics: ${quizPerformance.weakTopics.map((topic) => `${topic.topic} (${topic.percent}%)`).join(", ")}.`,
+    );
   }
   if (quizPerformance.strongTopics.length > 0) {
     lines.push(
@@ -35,7 +50,11 @@ export function buildStudentContextSection(context: ConversationContext): string
 
 export function buildLessonContextSection(context: ConversationContext): string {
   const { chapter, lesson } = context;
-  const lines = [`Chapter: ${chapter.title} — ${chapter.description}`, `Lesson: ${lesson.title}`, `Summary: ${lesson.summary}`];
+  const lines = [
+    `Chapter: ${chapter.title} — ${chapter.description}`,
+    `Lesson: ${lesson.title}`,
+    `Summary: ${lesson.summary}`,
+  ];
 
   if (lesson.content) lines.push(`Content: ${lesson.content}`);
   if (lesson.analogy) lines.push(`Analogy: ${lesson.analogy}`);
